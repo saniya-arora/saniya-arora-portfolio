@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unified Business Profile — prototype</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Rebuild of the Unified Business Profile prototype (single-operator e2e, v2).
+  Brand is a stand-in ("Fairwind"); people, businesses and numbers are the prototype's fake data.
+
+  DEEP LINKS — every screen/state is addressable so the case study can embed it:
+    business-profile-prototype.html?embed=1#/home/business-info
+  Query params (all optional):
+    embed=1            hide the prototype-controls panel and story notes (for iframes)
+    nudge=1            business home leads with the "has anything changed?" nudge (replaces the yearly pop-up)
+    vision=tomorrow    kyc=document   lob=both   entity=1   story=1   source=1
+    role=manager|user  switcher=1     invitemenu=1
+    modal=legal-name|address|naics|phone|add-phone|add-location   step=edit|confirm|done
+  Routes (hash):
+    #/landing  #/home/overview  #/home/team  #/home/business-info  #/home/contact
+    #/home/accounts|cards|transactions|billpay|roles   #/space/holdings|anchor|marsh
+    #/profile  #/invite/1-3  #/invite-hr/1-6  #/preview/1-5  #/entity-match/1-3
+-->
+<style>
+  :root{
+    --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#ffffff; --canvas:#ffffff; --side:#edf0ee; --side-hover:#e3e7e4; --side-active:#ffffff;
+    --text:#1d2630; --text2:#58626d; --text3:#8b949d; --text4:#b3bac1;
+    --border:#e3e6e9; --border2:#d3d8dc; --field:#ffffff;
+    --navy:#0f3b63; --brand-red:#d03027;
+    --primary:#4f6d8f; --primary-hover:#3f5c7d; --primary-strong:#2d5e93;
+    --hero:#3d5275; --hero2:#34486a; --hero-row:rgba(255,255,255,.08);
+    --slate:#7690a6; --slate2:#6b859b;
+    --surface:#f6f7f8; --surface2:#f1f3f4;
+    --ok:#2f8f55; --ok-bg:#e4f3ea; --urgent:#b9365e; --urgent-bg:#fbe5ec;
+    --pending:#7d6408; --pending-bg:#fbf1c2; --alert:#f1f0a4; --alert-border:#dcd96a;
+    --info:#3a6ea5; --info-bg:#e9f0f8;
+    --ctl:#262a31; --ctl2:#31363e; --ctl3:#3d434c; --ctl-text:#e7e9ec; --ctl-dim:#9aa1aa;
+    --r:8px; --r-lg:12px; --shadow:0 12px 32px -12px rgba(20,35,55,.28);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  input,select{font:inherit;color:inherit}
+  a{color:inherit}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :focus-visible{outline:2px solid var(--primary-strong);outline-offset:2px;border-radius:4px}
+
+  /* ── password gate (same pattern + unlock as WAVE) ── */
+  .pw-gate{position:fixed;inset:0;z-index:999;background:#09090b;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif}
+  .pw-gate__inner{width:100%;max-width:360px;text-align:center;color:#fafafa}
+  .pw-gate__label{font:600 11px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#4ade80;margin-bottom:12px}
+  .pw-gate__desc{color:#a1a1aa;font-size:14px;margin:0 0 20px}
+  .pw-gate__input{width:100%;background:#111113;border:1px solid #27272a;border-radius:10px;padding:12px 14px;color:#fafafa;font-size:14px;outline:none}
+  .pw-gate__input:focus{border-color:#4ade80}
+  .pw-gate__error{display:none;color:#f87171;font-size:13px;margin-top:8px}
+  .pw-gate__btn{margin-top:12px;width:100%;background:#fafafa;color:#09090b;border-radius:10px;padding:11px;font-weight:600}
+  .pw-gate__ask{color:#71717a;font-size:12.5px;margin-top:18px}
+  .pw-gate__ask a{color:#a1a1aa}
+
+  /* ── app frame ── */
+  .app{display:flex;min-height:100vh}
+  .stage{flex:1;min-width:0;background:var(--canvas);position:relative}
+  body.embed .ctl, body.embed .ctl-fab{display:none!important}
+
+  /* ── prototype controls panel ── */
+  .ctl{width:244px;flex:0 0 244px;background:var(--ctl);color:var(--ctl-text);padding:18px 14px 24px;position:sticky;top:0;height:100vh;overflow-y:auto;font-size:13px}
+  .ctl.is-hidden{display:none}
+  .ctl__head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
+  .ctl__eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ctl-dim)}
+  .ctl__title{font-size:16px;font-weight:700;line-height:1.2;margin-top:2px}
+  .ctl__hide{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--ctl-dim);border:1px solid var(--ctl3)}
+  .ctl__hide:hover{color:#fff}
+  .ctl__card{background:var(--ctl2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .ctl__card b{font-size:13px}
+  .ctl__card p{margin:-6px 0 0;color:var(--ctl-dim);font-size:12px;line-height:1.35}
+  .ctl label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--ctl-text)}
+  .ctl select{background:var(--ctl3);border:1px solid transparent;border-radius:6px;color:var(--ctl-text);padding:6px 8px;font-size:12.5px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9aa1aa 50%),linear-gradient(135deg,#9aa1aa 50%,transparent 50%);background-position:calc(100% - 13px) 52%,calc(100% - 9px) 52%;background-size:4px 4px;background-repeat:no-repeat}
+  .seg{display:flex;background:var(--ctl3);border-radius:999px;padding:2px;width:max-content}
+  .seg button{font-size:11.5px;font-weight:600;padding:3px 11px;border-radius:999px;color:var(--ctl-dim)}
+  .seg button.on{background:#e7e9ec;color:#1d2630}
+  .ctl__jump{margin-top:16px}
+  .ctl__jump .ctl__eyebrow{margin-bottom:6px}
+  .ctl__jump button{display:block;width:100%;text-align:left;padding:5px 8px;border-radius:6px;color:var(--ctl-dim);font-size:12.5px}
+  .ctl__jump button:hover{background:var(--ctl2);color:#fff}
+  .ctl__jump button.on{color:#fff;background:var(--ctl2)}
+  .ctl-fab{position:fixed;left:12px;bottom:12px;z-index:60;background:var(--ctl);color:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;box-shadow:var(--shadow);display:none}
+  .ctl.is-hidden ~ .ctl-fab{display:block}
+
+  /* ── brand ── */
+  .logo{display:inline-flex;align-items:center;gap:5px;color:var(--navy);font-weight:700;font-size:19px;letter-spacing:-.01em;text-decoration:none;font-style:italic}
+  .logo svg{width:18px;height:18px;margin-top:-6px}
+
+  /* ── shell ── */
+  .shell{display:flex;min-height:100vh}
+  .side{width:228px;flex:0 0 228px;background:var(--side);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:visible;z-index:30;display:flex;flex-direction:column;gap:14px}
+  .side__top{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 6px}
+  .icon-btn{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--text3)}
+  .icon-btn:hover{background:var(--side-hover);color:var(--text)}
+  .space-pill{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;width:100%;text-align:left}
+  .space-pill:hover{border-color:var(--border2)}
+  .space-pill small{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+  .space-pill span{font-weight:600;font-size:13.5px}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:#3b4a5e;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.02em}
+  .av--sm{width:24px;height:24px;font-size:9.5px}
+  .av--lg{width:36px;height:36px;font-size:12px}
+  .av--p{background:#6b7fd6}.av--h{background:#c5cad0}.av--bh{background:#1f2933}.av--ap{background:#3f4a46}.av--mp{background:#5d7f8a}
+  .av--soft{background:#e7eaee;color:#4a5562}
+  .nav__label{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:0 8px;margin:4px 0 4px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--text2);text-decoration:none;font-size:13.5px}
+  .nav a:hover{background:var(--side-hover);color:var(--text)}
+  .nav a.on{background:var(--side-active);color:var(--text);font-weight:600;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+  .nav a.locked{opacity:.5}
+  .nav svg{width:16px;height:16px;flex:0 0 auto}
+  .shell.is-collapsed .side{width:64px;flex-basis:64px}
+  .shell.is-collapsed .side .nav a span,.shell.is-collapsed .side .nav__label,.shell.is-collapsed .space-pill>div,.shell.is-collapsed .side .logo{display:none}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:12px 28px;position:relative}
+  .topbar--wide{justify-content:space-between;padding:14px 32px}
+  .bell{position:relative;color:var(--text3)}
+  .bell::after{content:"";position:absolute;top:-1px;right:-1px;width:6px;height:6px;border-radius:50%;background:var(--brand-red)}
+  .me{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);padding:4px 6px;border-radius:6px}
+  .me:hover{background:var(--surface)}
+  .help{font-size:12.5px;color:var(--text3);display:inline-flex;align-items:center;gap:5px}
+  .page{padding:4px 40px 64px;max-width:1180px;width:100%}
+
+  /* ── type ── */
+  h1,.h1{font-size:28px;font-weight:400;letter-spacing:-.01em;margin:0;color:#2a333d}
+  .sub{color:var(--text3);font-size:13.5px;margin:4px 0 0}
+  h2,.h2{font-size:17px;font-weight:500;margin:0;color:#2a333d}
+  .muted{color:var(--text3)}
+  .tiny{font-size:11.5px}
+  .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)}
+
+  /* ── controls ── */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--primary);color:#fff;border-radius:6px;padding:8px 16px;font-weight:600;font-size:13.5px;white-space:nowrap}
+  .btn:hover{background:var(--primary-hover)}
+  .btn--strong{background:var(--primary-strong)}
+  .btn--sm{padding:5px 12px;font-size:12.5px}
+  .btn--ghost{background:#fff;color:var(--text);border:1px solid var(--border2)}
+  .btn--ghost:hover{background:var(--surface)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .lnk{color:var(--text3);font-weight:500}
+  .lnk:hover{color:var(--text)}
+  .lnk--blue{color:var(--info);font-weight:600;font-size:13px}
+  .edit{display:inline-flex;align-items:center;gap:5px;color:var(--text2);font-size:12.5px;font-weight:500}
+  .edit:hover{color:var(--text)}
+  .edit svg{width:13px;height:13px}
+  .pill{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--surface2);color:var(--text2);vertical-align:2px}
+  .pill--ok{background:var(--ok-bg);color:var(--ok)}
+  .pill--urgent{background:var(--urgent-bg);color:var(--urgent)}
+  .pill--pending{background:var(--pending-bg);color:var(--pending)}
+  .pill--info{background:var(--info-bg);color:var(--info)}
+  .pill--future{background:transparent;color:var(--text3)}
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+  .field > span{font-size:12.5px;color:var(--text2)}
+  .field small{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)}
+  .input{width:100%;border:1px solid var(--border2);border-radius:6px;padding:9px 11px;background:var(--field);font-size:13.5px;outline:none}
+  .input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,109,143,.15)}
+  .input[disabled]{background:var(--surface);color:var(--text3)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text2);cursor:pointer}
+  .check input{margin-top:3px;accent-color:var(--primary)}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg)}
+  .toggle2{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .toggle2 button{font-size:12px;padding:3px 10px;color:var(--text3)}
+  .toggle2 button.on{background:var(--primary-strong);color:#fff}
+
+  /* ── landing ── */
+  .land{max-width:880px;margin:0 auto;padding:8px 24px 64px}
+  .land h1{margin:12px 0 22px}
+  .land__grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .acct-card{border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:14px}
+  .acct-card--p{background:var(--surface);border:1px solid var(--border)}
+  .acct-card--b{background:linear-gradient(160deg,var(--hero),var(--hero2));color:#fff}
+  .acct-card__top{display:flex;justify-content:space-between;align-items:flex-start}
+  .acct-card__name{font-size:19px;font-weight:600;margin-top:2px}
+  .bigs{display:flex;gap:22px}
+  .bigs b{display:block;font-size:24px;font-weight:600;line-height:1.1}
+  .bigs small{font-size:11px;opacity:.7}
+  .dotline{font-size:12px;display:flex;align-items:center;gap:6px;opacity:.85}
+  .dotline i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .acct-card--b .dotline i{background:#f1c94a}
+  .nextup{border-radius:8px;padding:9px 12px;background:var(--surface2);font-size:12.5px;font-weight:600}
+  .nextup small{display:block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;opacity:.6}
+  .acct-card--b .nextup{background:var(--hero-row)}
+  .alist{display:flex;flex-direction:column}
+  .arow{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px}
+  .arow+.arow{border-top:1px solid rgba(0,0,0,.05)}
+  .acct-card--b .arow+.arow{border-top-color:rgba(255,255,255,.08)}
+  .arow .chip{width:24px;height:16px;border-radius:3px;background:#8ea0b4;flex:0 0 auto}
+  .arow .chip--g{background:#6aa27c}.arow .chip--r{background:#b96a6a}.arow .chip--n{background:#cfd8e2}
+  .arow__name{flex:1;font-weight:600}
+  .arow__name em{font-style:normal;font-weight:400;opacity:.6;font-size:11.5px;margin-left:4px}
+  .arow__amt{text-align:right}
+  .arow__amt b{display:block;font-weight:600}
+  .arow__amt small{font-size:11px;opacity:.65}
+  .rewards{background:var(--slate);color:#fff;border-radius:var(--r-lg);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+  .rewards .bigs b{font-size:18px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{background:rgba(255,255,255,.16);color:#fff;border-radius:5px;padding:3px 10px;font-size:11.5px;font-weight:600}
+  .find{padding:18px 6px}
+  .find h3{margin:0;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+  .tabs-mini{display:flex;gap:16px;margin-top:18px;font-size:12px;color:var(--text3)}
+  .curated{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+  .cur{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+  .cur__img{height:84px;background:var(--surface2);position:relative}
+  .cur__img .pill{position:absolute;top:8px;right:8px;background:#f6ef9a;color:#6b5d00}
+  .cur__img--b .pill{background:var(--info-bg);color:var(--info)}
+  .cur__b{padding:12px}
+  .cur__b b{display:block;font-size:13.5px}
+  .cur__b p{margin:3px 0 8px;color:var(--text3);font-size:12px}
+
+  /* ── overview ── */
+  .ov-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .kpis{display:flex;gap:10px}
+  .kpi{border:1px solid var(--border);border-radius:8px;padding:8px 14px;min-width:116px}
+  .kpi small{font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--text3)}
+  .kpi b{display:block;font-size:17px;font-weight:600}
+  .qa{display:flex;gap:8px;margin:18px 0 22px;flex-wrap:wrap}
+  .qa button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:6px;padding:5px 11px;font-size:12.5px;color:var(--text2)}
+  .qa button:hover{background:var(--surface)}
+  .qa svg{width:14px;height:14px}
+  .sum{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-top:10px}
+  .sum .card{padding:14px 16px}
+  .sum small{font-size:12px;color:var(--text2)}
+  .sum b{display:block;font-size:21px;font-weight:600;margin-top:2px}
+  .sum .note{margin-top:10px;background:var(--info-bg);color:var(--info);font-size:11.5px;border-radius:6px;padding:5px 8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .top-acct{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .top-acct+.top-acct{border-top:1px solid var(--border)}
+  .top-acct .chip{width:34px;height:22px;border-radius:4px;background:#9aa9b9}
+  .top-acct div{flex:1}
+  .top-acct b{font-size:13.5px}
+  .top-acct small{display:block;font-size:11.5px;color:var(--text3)}
+  .top-acct .amt{text-align:right;flex:0 0 auto}
+  .top-acct .amt b{font-size:15px}
+  .nudge{display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:14px 16px;border-radius:10px;background:var(--info-bg);border:1px solid #c9d9ec;box-shadow:inset 4px 0 0 var(--info)}
+  .nudge__ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#fff;color:var(--info);flex:0 0 auto}
+  .nudge__txt{flex:1;min-width:0}.nudge__txt b{font-size:14.5px}.nudge__txt p{margin:2px 0 0;font-size:13px;color:var(--text2)}
+  .nudge__btns{display:flex;gap:8px;flex:0 0 auto}
+  @media(max-width:720px){.nudge{flex-wrap:wrap}.nudge__btns{width:100%}}
+  .att{display:flex;gap:10px;padding:11px 14px;align-items:flex-start}
+  .att+.att{border-top:1px solid var(--border)}
+  .att__ic{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--surface2);color:var(--text2);flex:0 0 auto}
+  .att__ic--ok{background:var(--ok-bg);color:var(--ok)}
+  .att b{font-size:13px}
+  .att p{margin:2px 0 0;font-size:12px;color:var(--text3)}
+  .spend{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;margin-top:26px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:12px}
+  .bars i{flex:1;background:#d7dee6;border-radius:3px 3px 0 0}
+  .bars i.on{background:var(--primary-strong)}
+  .watch{background:var(--surface);border-radius:var(--r-lg);padding:14px 16px}
+  .watch b{display:block;margin:4px 0}
+  .watch p{margin:0;font-size:12.5px;color:var(--text2)}
+
+  /* ── facts list (business info / profile) ── */
+  .facts{margin-top:22px;border-top:1px solid var(--border)}
+  .fact{display:grid;grid-template-columns:240px 1fr auto;gap:16px;padding:14px 4px;border-bottom:1px solid var(--border);align-items:start}
+  .fact__k b{display:block;font-weight:500;font-size:13.5px}
+  .fact__k small{color:var(--text3);font-size:12px}
+  .fact__v{font-size:13.5px;padding-top:1px}
+  .fact__v .pill{margin-top:5px;display:inline-block}
+  .src{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11.5px;color:var(--info);background:var(--info-bg);border-radius:5px;padding:2px 7px}
+  .group{margin-top:28px}
+  .group h2+.sub{margin-bottom:6px}
+  .group .facts{margin-top:10px}
+
+  /* ── contact ── */
+  .panel{border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;margin-top:20px}
+  .cline{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13.5px}
+  .addline{color:var(--info);font-size:12.5px;font-weight:600;margin:4px 0 14px;display:inline-flex;gap:4px;align-items:center}
+  .tabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin:8px 0 12px}
+  .tabs button{padding:8px 0;font-size:13px;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--text);font-weight:600;border-color:var(--text)}
+  .route{display:grid;grid-template-columns:170px 1fr;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+  .route__acct{background:var(--surface);padding:12px;font-weight:600;font-size:13px}
+  .route__rows > div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-size:13px}
+  .route__rows > div+div{border-top:1px solid var(--border)}
+  .route__rows b{display:block;text-align:right;font-size:12.5px}
+  .route__rows small{display:block;text-align:right;color:var(--text3);font-size:11.5px}
+  .loc{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+  .loc small{display:block;color:var(--text3);font-size:12px}
+  .loc__acts{display:flex;gap:14px}
+
+  /* ── team ── */
+  .banner{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:9px 12px;font-size:13px;margin-top:18px}
+  .queue{border:1px solid var(--border);border-radius:var(--r-lg);margin-top:12px;overflow:hidden}
+  .queue__h{display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:9px 14px;font-weight:600;font-size:13px}
+  .person{display:flex;align-items:center;gap:10px;padding:10px 14px}
+  .person+.person{border-top:1px solid var(--border)}
+  .person div{flex:1}
+  .person b{font-size:13.5px;font-weight:600}
+  .person small{display:block;font-size:12px;color:var(--text3)}
+  .tools{display:flex;gap:10px;align-items:center;margin:18px 0 10px;flex-wrap:wrap}
+  .search{display:flex;align-items:center;gap:7px;border:1px solid var(--border2);border-radius:6px;padding:6px 10px;min-width:240px;color:var(--text3)}
+  .search input{border:0;outline:none;flex:1;font-size:13px}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{font-size:12px;font-weight:600;color:var(--text2);text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .tbl td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .tbl .who{display:flex;gap:10px;align-items:center}
+  .tbl .who b{display:block;font-weight:600;font-size:13px}
+  .tbl .who small{color:var(--text3);font-size:11.5px}
+  .tbl tr.new td{background:#f5faf6}
+  .pager{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3);margin-top:12px}
+  .menu{position:absolute;z-index:40;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:6px;width:270px}
+  .menu button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:7px}
+  .menu button:hover{background:var(--surface)}
+  .menu b{display:block;font-size:13.5px;font-weight:600}
+  .menu small{color:var(--text3);font-size:12px}
+  .rel{position:relative}
+
+  /* ── switcher ── */
+  .sw{position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:280px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:8px 6px}
+  .sw__t{font-size:13.5px;font-weight:600;padding:4px 10px 6px}
+  .sw__g{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);padding:8px 10px 4px}
+  .sw button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:7px;font-size:13.5px;text-align:left}
+  .sw button:hover{background:var(--surface)}
+  .sw button.on{background:var(--surface)}
+  .sw button[disabled]{opacity:.55;cursor:default}
+  .sw button[disabled]:hover{background:none}
+  .sw .nest{margin-left:22px;border-left:1px solid var(--border);padding-left:6px}
+  .sw .ck{margin-left:auto;color:var(--text2)}
+
+  /* ── modal ── */
+  .scrim{position:fixed;inset:0;background:rgba(70,82,96,.35);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:#fff;border-radius:var(--r-lg);width:100%;max-width:440px;padding:18px 20px 18px;box-shadow:var(--shadow);position:relative;max-height:92vh;overflow:auto}
+  .modal__x{position:absolute;top:14px;right:14px;color:var(--text3)}
+  .modal h3{margin:0;font-size:18px;font-weight:500}
+  .prog{height:3px;background:var(--border);border-radius:2px;margin:10px 0 16px;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--primary);border-radius:2px;transition:width .3s}
+  .modal__step{font-weight:600;font-size:13px;margin-bottom:10px}
+  .modal__foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;align-items:center}
+  .modal__note{font-size:11.5px;color:var(--text3);margin:-4px 0 0 24px}
+  .done{text-align:center;padding:14px 0 4px}
+  .done__ic{width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 10px}
+  .done__ic--warn{background:#f2c94c;color:#5c4a00;border-radius:6px}
+  .done b{display:block;font-size:14px}
+  .done p{margin:3px 0 0;font-size:12.5px;color:var(--text3)}
+  .steps{list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text2)}
+  .steps li{display:flex;gap:8px;align-items:center}
+  .steps i{width:18px;height:18px;border-radius:50%;border:1px solid var(--border2);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--text3)}
+  .drop{border:1.5px dashed var(--border2);border-radius:10px;padding:18px;text-align:center;font-size:12.5px;color:var(--text3);width:100%}
+  .drop b{color:var(--info)}
+  .file{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px}
+  .file div{flex:1}
+  .file small{display:block;color:var(--text3);font-size:11.5px}
+  .opts{border:1px solid var(--border);border-radius:8px;max-height:190px;overflow:auto;margin-top:-6px}
+  .opts button{display:block;width:100%;text-align:left;padding:7px 11px;font-size:13px;color:var(--text2)}
+  .opts button:hover,.opts button.on{background:var(--surface);color:var(--text)}
+
+  /* ── wizard (full-screen flows) ── */
+  .wz{min-height:100vh;display:flex;flex-direction:column;background:#fff}
+  .wz__top{display:flex;justify-content:space-between;align-items:center;padding:18px 32px}
+  .wz__top--center{justify-content:center;position:relative}
+  .wz__bar{height:3px;background:var(--border);margin:0 auto;width:min(720px,calc(100% - 48px));border-radius:2px;overflow:hidden}
+  .wz__bar i{display:block;height:100%;background:var(--primary)}
+  .wz__body{flex:1;width:min(720px,calc(100% - 48px));margin:36px auto 0;display:block}
+  .wz__body.has-aside{width:min(1040px,calc(100% - 48px));display:grid;grid-template-columns:1fr 360px;gap:32px}
+  .wz__body h1{margin-bottom:6px}
+  .wz__body .sub{margin-bottom:24px}
+  .wz__aside{background:var(--surface);border-radius:var(--r-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font-size:12.5px;color:var(--text3);min-height:300px}
+  .wz__foot{display:flex;justify-content:space-between;align-items:center;padding:18px 32px 24px}
+  .preview-bar{display:flex;justify-content:space-between;background:var(--surface2);color:var(--text2);font-size:12px;padding:7px 32px}
+  .vcard{width:250px;height:156px;border-radius:12px;background:linear-gradient(140deg,#c5ced8,#a9b6c4);color:#fff;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 30px -14px rgba(20,35,55,.5)}
+  .vcard .logo{color:#fff;font-size:14px;align-self:flex-end}
+  .vcard .logo svg path{fill:#fff}
+  .vcard__chip{width:30px;height:22px;border-radius:4px;background:rgba(255,255,255,.55)}
+  .vcard small{font-size:9px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:460px}
+  .tile{border:1px solid var(--border2);border-radius:8px;padding:16px 10px;text-align:center;font-weight:600;color:var(--text2)}
+  .tile.on{border:2px solid var(--text);color:var(--text);padding:15px 9px}
+  .optcard{display:flex;gap:12px;border:1px solid var(--border2);border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer;align-items:flex-start}
+  .optcard.on{border:2px solid var(--text);padding:13px}
+  .optcard input{margin-top:3px;accent-color:var(--text)}
+  .optcard b{display:block;font-size:14px}
+  .optcard small{color:var(--text3);font-size:12.5px}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;font-size:12.5px;margin-top:12px}
+  .kv dt{color:var(--text3)}
+  .kv dd{margin:0}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 18px}
+  .stat3 .card{padding:14px}
+  .stat3 b{display:block;font-size:22px;font-weight:600}
+  .stat3 small{color:var(--text3);font-size:12px}
+  .invite{max-width:540px}
+  .invite__from{display:flex;gap:10px;align-items:center;font-size:12.5px;margin-bottom:18px}
+  .invite__from small{display:block;color:var(--text3)}
+  .invite p{color:var(--text2);font-size:13.5px}
+  .invite dl{margin:16px 0;font-size:13.5px}
+  .invite dl div{margin:6px 0}
+  .invite dt{display:inline;font-weight:600}
+  .invite dd{display:inline;margin:0;color:var(--text2)}
+  .checklist{display:flex;flex-direction:column;gap:10px;margin:8px 0 20px}
+  .checklist .check{border:1px solid var(--border);border-radius:8px;padding:12px}
+
+  /* ── tomorrow ── */
+  .tm-head{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .tm-head h1{font-size:30px;font-weight:500}
+  .tm-switch{background:var(--surface2);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--text2);display:inline-flex;gap:4px;align-items:center}
+  .tm-meta{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text3);margin:6px 0 18px;flex-wrap:wrap}
+  .tm-meta a{color:var(--text2)}
+  .verified{display:inline-flex;align-items:center;gap:4px;color:var(--ok)}
+  .alert-y{background:var(--alert);border:1px solid var(--alert-border);border-radius:10px;padding:14px 16px;margin:16px 0}
+  .alert-y b{display:flex;gap:6px;align-items:center;font-size:13.5px}
+  .alert-y p{margin:4px 0 10px;font-size:12.5px;color:#4b4a10}
+  .alert-y label{display:flex;gap:8px;font-size:13px;padding:3px 0;cursor:pointer}
+  .alert-y label em{font-style:normal;color:#6b6a2a}
+  .alert-y .btn{width:100%;margin-top:10px;background:rgba(255,255,255,.55);color:#3d3c08;border:1px solid var(--alert-border)}
+  .alert-ok{display:flex;gap:8px;align-items:center;background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:10px 14px;font-size:13px;margin:16px 0}
+
+  /* ── stub ── */
+  .stub{margin-top:22px;border:1px dashed var(--border2);border-radius:var(--r-lg);padding:20px;color:var(--text3);font-size:13px}
+  .stub .card{display:inline-block;padding:14px 18px;margin-bottom:14px;color:var(--text)}
+  .stub small{display:block;color:var(--text3)}
+  .stub b{font-size:22px;font-weight:600}
+
+  /* ── story + toast ── */
+  .story{position:fixed;right:18px;bottom:18px;z-index:70;width:300px;background:#1f2933;color:#e9edf1;border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);font-size:13px;line-height:1.45}
+  .story b{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#f1c94a;margin-bottom:4px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:#1f2933;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:var(--shadow)}
+
+  @media (max-width:1100px){ .two,.spend{grid-template-columns:1fr} .sum{grid-template-columns:1fr 1fr} }
+  @media (max-width:900px){
+    .ctl{position:fixed;left:0;top:0;z-index:75;box-shadow:var(--shadow)}
+    .ctl:not(.is-open){display:none}
+    .ctl-fab{display:block}
+    .land__grid,.curated{grid-template-columns:1fr}
+    .wz__body.has-aside{grid-template-columns:1fr}
+    .fact{grid-template-columns:1fr auto}.fact__v{grid-column:1}
+  }
+  @media (max-width:760px){
+    .shell{flex-direction:column}
+    .side{width:100%;flex-basis:auto;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;align-items:center}
+    .side .nav{display:flex;gap:2px;overflow-x:auto;width:100%}
+    .side .nav__label{display:none}
+    .side .nav a{white-space:nowrap}
+    .page{padding:4px 16px 48px}
+    .sum{grid-template-columns:1fr}
+    .row2,.row3,.stat3{grid-template-columns:1fr}
+    .route{grid-template-columns:1fr}
+    .tbl th:nth-child(4),.tbl td:nth-child(4),.tbl th:nth-child(6),.tbl td:nth-child(6){display:none}
+    .story{left:16px;right:16px;width:auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div id="pw-gate" class="pw-gate">
+    <div class="pw-gate__inner">
+      <div class="pw-gate__label">Protected Prototype</div>
+      <p class="pw-gate__desc">This work is under NDA. Enter the password to continue.</p>
+      <input id="pw-input" type="password" placeholder="Password" autofocus class="pw-gate__input" aria-label="Password">
+      <div id="pw-error" class="pw-gate__error">Incorrect password</div>
+      <button id="pw-submit" class="pw-gate__btn">Enter</button>
+      <p class="pw-gate__ask">Don't have the password? <a href="mailto:saniyaaroraux@gmail.com?subject=Access%20request%20%E2%80%94%20Business%20Profile%20prototype">Ask me for it</a></p>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var gate=document.getElementById('pw-gate'),inp=document.getElementById('pw-input'),err=document.getElementById('pw-error'),btn=document.getElementById('pw-submit');
+      var KEYS=['wave-unlocked','bp-unlocked'];
+      function unlocked(){try{return KEYS.some(function(k){return localStorage.getItem(k)==='1';});}catch(e){return false;}}
+      function remember(){try{KEYS.forEach(function(k){localStorage.setItem(k,'1');});}catch(e){}}
+      if(unlocked()){gate.remove();return;}
+      function check(){if(inp.value==='s@n'){remember();gate.remove();}else{err.style.display='block';inp.value='';inp.focus();}}
+      btn.addEventListener('click',check);
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+    })();
+  </script>
+
+  <div class="app">
+    <aside class="ctl" id="ctl" aria-label="Prototype controls"></aside>
+    <button class="ctl-fab" data-act="ctl-show">Prototype controls</button>
+    <main class="stage" id="stage"></main>
+  </div>
+  <div id="overlay"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────────────────────── icons ───────────────────────── */
+var P = {
+  home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  card:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  building:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>', chevR:'<path d="m9 6 6 6-6 6"/>', back:'<path d="M15 6 9 12l6 6"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.2v.3"/>', upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>', panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4M12 17v.3"/>',
+  doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>', plane:'<path d="M3 13.5 21 6l-4.5 14-4-5.5z"/><path d="m12.5 14.5 4.5-8.5"/>',
+  shield:'<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/>', link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  dots:'<circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/>',
+  filter:'<path d="M4 5h16l-6.5 8v6l-3-1.5V13z"/>', bank:'<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'
+};
+function ic(n,s){return '<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';}
+function logo(){return '<span class="logo" aria-label="Fairwind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 13 2c1.6 7 4.4 12.6 8 18z" fill="#d03027"/></svg>Fairwind</span>';}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ───────────────────────── state ───────────────────────── */
+var q = new URLSearchParams(location.search);
+var S = {
+  embed: q.get('embed')==='1',
+  vision: q.get('vision')==='tomorrow'?'tomorrow':'midterm',
+  lob: q.get('lob')==='both'?'both':'sbc',
+  kyc: q.get('kyc')==='document'?'document':'auto',
+  entity: q.get('entity')==='1',
+  story: q.get('story')==='1',
+  source: q.get('source')==='1',
+  role: q.get('role')||'owner',
+  nudge: q.get('nudge')==='1', nudgeDone:false,
+  ctlOpen: false, collapsed:false,
+  switcher: q.get('switcher')==='1', inviteMenu: q.get('invitemenu')==='1', meMenu:false,
+  matched:false, mailTab:'routing', tmTab:'info', addrChoice:0, addrResolved:false, spendRange:'Year', acctMode:'Pay',
+  biz:{
+    legalName:'Bowman Design Studio', dba:'Bowman Studio', structure:'Limited Liability Company (LLC)',
+    address:'482 Harbor Row, Suite 3, Charleston, SC 29401', ein:'84-2196789', showEin:false,
+    naics:'Graphic design services (541430)', revenue:'$420,000', pending:{}
+  },
+  me:{legalName:'Jessica Bowman', preferred:'Jessica', residential:'204 Tern Ct, Charleston, SC 29401',
+      phone:'555-248-1190', email:'jessica.bowman@gmail.com', mailing:'482 Harbor Row, Suite 3, Charleston, SC 29401'},
+  phones:[{v:'555-248-1190',tag:'Personal'}],
+  emails:[{v:'jessica.bowman@gmail.com',tag:'Personal'}],
+  locations:[
+    {name:'Business Office',addr:'482 Harbor Row, Suite 3, Charleston, SC 29401',def:true},
+    {name:'Studio Annex',addr:'482 Harbor Row, Suite 4, Charleston, SC 29401'},
+    {name:'PO Box',addr:'PO Box 21, Charleston, SC 29402'}
+  ],
+  routing:[
+    {acct:'Business Premier Checking',rows:[{type:'Statements',loc:0}]},
+    {acct:'Business Travel',rows:[{type:'New & replacement cards',loc:1},{type:'Statements',loc:2}]}
+  ],
+  pending:[
+    {n:'Imani Holmes',r:'Authorized User',d:'Human Resources',act:'Approve'},
+    {n:'Rebecca Trattner',r:'Authorized User',d:'Operations',act:'Approve'},
+    {n:'Susie Davis',r:'Finance · Analyst',d:'Finance',act:'Review'}
+  ],
+  team:[
+    ['Guangyu Chen','Authorized User','IT','Active','Business Flat Cash, Business Travel'],
+    ['Alex Filiaci','Authorized User','Operations','Active','—'],
+    ['Jonathan Soszka','Authorized User','Operations','Active','—'],
+    ['Olivia Meyers','Account Manager','Marketing','Active','Business Travel'],
+    ['Yingli Sieh','Authorized User','Customer Service','Active','Business Flat Cash'],
+    ['Danny Machado','Authorized User','IT','Active','Business Travel'],
+    ['Desmond Lamptey','Authorized User','Marketing','Active','—'],
+    ['Antonio Jovanovic','Account Manager','Sales','Active','Business Flat Cash'],
+    ['Alex Law','Account Manager','Finance','Active','Business Flat Cash'],
+    ['Josh Murphy','Authorized User','Finance','Active','—'],
+    ['Stephy Chen','Authorized User','Design','Active','Business Flat Cash, Business Travel']
+  ],
+  newRows:{}, teamQuery:'',
+  inv:{first:'',last:'',email:'',title:'',dept:'',role:'Employee',card:true},
+  hr:'Gusto',
+  hrPeople:[
+    {n:'Marcus Webb',d:'Design',on:true,role:'Employee'},
+    {n:'Priya Raman',d:'Sales',on:true,role:'Employee'},
+    {n:'Tom Okafor',d:'Operations',on:true,role:'Authorized User'},
+    {n:'Lena Fischer',d:'Finance',on:true,role:'Account Manager'},
+    {n:'Sam Whitlock',d:'—',on:false,role:'Employee',warn:'No work email in Gusto'}
+  ],
+  preview:{first:'Jordan',last:'Rivera',phone:'555-201-4478',street:'',apt:'',city:'',state:'',zip:'',agree1:false,agree2:false},
+  match:{sel:[true,true,false],name:0,addr:0},
+  modal:null, toast:null
+};
+var ROLE_LABEL = {owner:'Owner — Jessica Bowman', manager:'Account Manager — Olivia Meyers', user:'Authorized User — Guangyu Chen'};
+var isOwner = function(){return S.role==='owner';};
+var PEOPLE = {
+  owner:{name:'Jessica Bowman',first:'Jessica',i:'JB',role:'Owner'},
+  manager:{name:'Olivia Meyers',first:'Olivia',i:'OM',role:'Account Manager',email:'olivia.meyers@bowmandesign.com',phone:'555-410-2290',res:'19 Wentworth St, Charleston, SC 29401'},
+  user:{name:'Guangyu Chen',first:'Guangyu',i:'GC',role:'Authorized User',email:'guangyu.chen@bowmandesign.com',phone:'555-388-1102',res:'7 Rutledge Ave, Charleston, SC 29401'}
+};
+function who(){return PEOPLE[S.role]||PEOPLE.owner;}
+var CAN = {
+  manager:{overview:1,accounts:1,cards:1,transactions:1,billpay:1,team:1,'business-info':1,contact:1},
+  user:{overview:1,cards:1,transactions:1}
+};
+function canSee(k){return isOwner()||!!(CAN[S.role]||{})[k];}
+function canTeam(){return S.role==='owner'||S.role==='manager';}
+var NAICS = [
+  ['Graphic design services','541430'],['Custom computer programming','541511'],['Advertising agencies','541810'],
+  ['Family clothing stores','448140'],['Full-service restaurants','722511'],['Offices of physicians','621111'],
+  ['Casinos','713210',1],['Money transmitting / MSB','522390',1]
+];
+
+/* ───────────────────────── router ───────────────────────── */
+function route(){ var h=(location.hash||'#/landing').slice(2).split('/'); return {a:h[0]||'landing',b:h[1]||'',c:h[2]||''}; }
+function go(p){ if(location.hash==='#/'+p) render(); else location.hash='#/'+p; }
+
+/* ───────────────────────── shared chrome ───────────────────────── */
+var NAV1=[['overview','Overview','home'],['accounts','Accounts & balances','monitor'],['cards','Cards & controls','card'],['transactions','Transactions','receipt']];
+var NAV2=[['billpay','Bill pay','bill'],['team','Team & people','users'],['roles','Roles & access','lock'],['business-info','Business info','building'],['contact','Contact info','gear']];
+var SPACES={bds:{n:'Bowman Design Studio',i:'BD',cls:''},anchor:{n:'Anchor Print Co.',i:'AP',cls:'av--ap'},holdings:{n:'Bowman Holdings',i:'BH',cls:'av--bh'},marsh:{n:'Marsh & Pine Co.',i:'MP',cls:'av--mp'}};
+
+function switcher(cur){
+  if(!S.switcher) return '';
+  if(!isOwner()){var w=who();return '<div class="sw" role="menu"><div class="sw__t">All Spaces</div><div class="sw__g">Personal</div><button data-act="space" data-id="personal"><span class="av av--sm av--p">'+w.i+'</span>'+w.first+'\'s accounts</button><div class="sw__g">Businesses</div><button data-act="space" data-id="bds" class="on"><span class="av av--sm">BD</span>Bowman Design Studio<span class="ck pill">'+w.role+'</span></button></div>';}
+  function b(id,tag){var s=SPACES[id];return '<button data-act="space" data-id="'+id+'" class="'+(cur===id?'on':'')+'"><span class="av av--sm '+s.cls+'">'+s.i+'</span>'+s.n+(cur===id?'<span class="ck">'+ic('check',14)+'</span>':tag?'<span class="ck pill">'+tag+'</span>':'')+'</button>';}
+  return '<div class="sw" role="menu"><div class="sw__t">All Spaces</div>'+
+    '<div class="sw__g">Personal</div><button data-act="space" data-id="personal"><span class="av av--sm av--p">JB</span>Jessica\'s accounts</button>'+
+    '<div class="sw__g">Household</div><button disabled><span class="av av--sm av--h">BF</span>Bowman family<span class="ck pill pill--future">Future</span></button>'+
+    '<div class="sw__g">Businesses</div>'+b('holdings')+'<div class="nest">'+b('bds')+b('anchor')+'</div>'+b('marsh','Authorized user')+'</div>';
+}
+function sidebar(active,space){
+  space=space||'bds'; var s=SPACES[space];
+  function item(x){if(S.role==='user'&&!canSee(x[0]))return '';var locked=!canSee(x[0]);return '<a href="#/'+(space==='bds'?'home/'+x[0]:'space/'+space)+'" class="'+(active===x[0]?'on':'')+(locked?' locked':'')+'"'+(locked?' title="Owners only"':'')+'>'+ic(x[2])+'<span>'+x[1]+'</span></a>';}
+  return '<nav class="side" aria-label="Business navigation"><div class="side__top">'+logo()+'<button class="icon-btn" data-act="collapse" aria-label="Collapse sidebar">'+ic('panel')+'</button></div>'+
+    '<div class="rel"><button class="space-pill" data-act="switcher" aria-haspopup="menu" aria-expanded="'+S.switcher+'"><span class="av '+s.cls+'">'+s.i+'</span><div><small>Business'+(isOwner()?'':' · '+who().role)+'</small><span>'+s.n+' ›</span></div></button>'+switcher(space)+'</div>'+
+    '<div class="nav"><div class="nav__label">Shared core</div>'+NAV1.map(item).join('')+(S.role==='user'?'':'<div class="nav__label" style="margin-top:10px">Business tools</div>'+NAV2.map(item).join(''))+'</div></nav>';
+}
+function meMenu(){ return S.meMenu?'<div class="menu" style="right:28px;top:48px;width:220px"><button data-go="profile"><b>Your profile</b><small>Personal details and contact info</small></button><button data-go="landing"><b>My Fairwind</b><small>All your accounts</small></button></div>':''; }
+function meBtn(){return '<button class="me" data-act="me"><span class="av av--sm">'+who().i+'</span>'+who().name+' '+ic('chev',14)+'</button>';}
+function topbar(){ return '<header class="topbar"><button class="bell" aria-label="Notifications">'+ic('bell',18)+'</button>'+meBtn()+meMenu()+'</header>'; }
+function shell(active,content,space){ return '<div class="shell'+(S.collapsed?' is-collapsed':'')+'">'+sidebar(active,space)+'<div class="main">'+topbar()+'<div class="page">'+content+'</div></div></div>'; }
+function roleNote(){ return isOwner()?'':'<div class="banner">'+ic('lock')+'<span>Viewing as <b>'+who().name+', '+who().role+'</b>. Account Managers can manage cards, payments and people. Only an Owner can change business facts.</span></div>'; }
+function noAccess(key,title){ return shell(key,'<h1>'+title+'</h1><div class="stub" style="display:flex;gap:10px;align-items:flex-start">'+ic('lock',18)+'<div><b style="font-size:15px;color:var(--text)">Your role doesn\'t include '+title+'</b><br>'+(S.role==='user'?'As an Authorized User you see your own card and transactions.':'Account Managers run day-to-day money and people; '+title+' is managed by Owners.')+' Ask an Owner (Jessica Bowman) if you need more access.</div></div>'); }
+
+/* ───────────────────────── screens ───────────────────────── */
+function landing(){
+  if(!isOwner()) return landingOther();
+  var p='<div class="acct-card acct-card--p"><div><div class="eyebrow">Personal</div></div>'+
+    '<div class="bigs"><div><b>$18,420</b><small>Available bank balance</small></div><div><b>$2,780</b><small>Total card balance</small></div></div>'+
+    '<div class="dotline"><i></i>Accounts are in good standing</div>'+
+    '<div class="nextup"><small>Next up</small>Travel Rewards payment of $1,840 due Aug 18</div>'+
+    '<div class="alist">'+
+      arow('Checking','4821','$18,420','Primary checking','')+arow('Travel Rewards','2917','$2,140','Payment due Aug 18','chip--n')+arow('Dining Rewards','8843','$640','No payment due yet','chip--r')+
+    '</div></div>';
+  var b='<div class="acct-card acct-card--b"><div class="acct-card__top"><div><div class="eyebrow" style="color:rgba(255,255,255,.65)">Business</div><div class="acct-card__name">Bowman Design Studio</div></div><button class="btn btn--sm btn--ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-act="view-biz">View '+ic('arrow',14)+'</button></div>'+
+    '<div class="bigs"><div><b>$84,260</b><small>Available cash</small></div><div><b>$11,588</b><small>Card balances</small></div></div>'+
+    '<div class="dotline"><i></i>One card is near its limit</div>'+
+    '<div class="nextup"><small>Next up</small>Business Cash payment of $10,293.92 due May 24</div>'+
+    '<div class="alist">'+arow('Business Checking','1834','$84,260','Primary operating account','chip--n')+arow('Business Cash','1234','$10,294','Payment due May 24','chip--g')+arow('Business Travel','7890','$1,294','Payment due May 24','chip--n')+'</div></div>';
+  var cur=[['Earn credits for shopping','Save up to 4.5% back at retailers you already shop.','View offers','Personal',''],
+           ['Action needed?','Has your business information changed?','Verify now','Business','cur__img--b'],
+           ['Book travel with your rewards','Redeem miles for flights, hotels, and more with Fairwind Travel.','Explore travel','Personal','']];
+  return '<header class="topbar topbar--wide">'+logo()+'<div style="display:flex;gap:16px;align-items:center"><span class="help">'+ic('help',14)+'Need help?</span>'+meBtn()+'</div>'+meMenu()+'</header>'+
+    '<div class="land"><h1>Good morning, Jessica</h1><div class="land__grid">'+p+b+
+    '<div class="rewards"><div style="display:flex;justify-content:space-between;font-weight:600">Explore rewards and benefits '+ic('chevR')+'</div><div class="bigs"><div><b>128,540</b><small>Miles rewards</small></div><div><b>$1,072</b><small>Cash rewards</small></div></div><small style="opacity:.8;font-style:italic">This is your combined personal and business rewards value</small><div class="chips"><button>Transfer</button><button>Combine</button><button>Redeem</button></div></div>'+
+    '<div class="find"><h3>Find the right product for you '+ic('chevR')+'</h3><p class="muted tiny" style="margin:4px 0 0">Explore all our products now to find an account that\'s right for you.</p><div class="tabs-mini"><span>Banking</span><span>Cards</span><span>Business</span><span>My offers</span></div></div>'+
+    '</div><h2 style="margin:26px 0 4px">Curated for you</h2><div class="curated">'+cur.map(function(c){return '<div class="cur"><div class="cur__img '+c[4]+'"><span class="pill">'+c[3]+'</span></div><div class="cur__b"><b>'+c[0]+'</b><p>'+c[1]+'</p><button class="lnk--blue"'+(c[3]==='Business'?' data-go="home/business-info"':'')+'>'+c[2]+' ›</button></div></div>';}).join('')+'</div></div>';
+}
+function arow(n,l,a,s,chip){return '<div class="arow"><span class="chip '+chip+'"></span><span class="arow__name">'+n+'<em>··'+l+'</em></span><span class="arow__amt"><b>'+a+'</b><small>'+s+'</small></span>'+ic('chevR',14)+'</div>';}
+
+function overview(){
+  if(S.role==='user') return overviewUser();
+  var bars=[38,42,35,47,44,52,49,55,46,58,51,56].map(function(v,i){return '<i style="height:'+v*1.5+'px" class="'+(i===11?'on':'')+'" title="$'+v+'k"></i>';}).join('');
+  return shell('overview',
+    roleNote()+'<div class="ov-head"><div><h1>Good afternoon, '+who().first+'</h1><p class="sub">There are 7 things worth taking a look at this afternoon<br>Wednesday, October 14</p></div>'+
+    '<div class="kpis"><div class="kpi"><small>Cash rewards</small><b>$4,540</b></div><div class="kpi"><small>Travel miles</small><b>100,000</b></div></div></div>'+
+    (nudgeTop()?'<div class="nudge" role="region" aria-label="Business details check-in"><span class="nudge__ic">'+ic('building',16)+'</span><div class="nudge__txt"><b>Has anything changed at Bowman Design Studio?</b><p>It\'s been a year since you last checked. Confirm or fix your details right here, no call needed.</p></div><div class="nudge__btns"><button class="btn btn--sm" data-go="home/business-info">Review details</button><button class="btn btn--sm btn--ghost" data-act="nudge-ok">Nothing changed</button></div></div>':'')+
+    '<div class="qa"><button>'+ic('card')+'Create card</button><button data-go="home/team">'+ic('users')+'Invite team</button><button>'+ic('plane')+'Book travel</button>'+(isOwner()?'<button>'+ic('shield')+'Confirm purchasing power</button>':'')+'<button aria-label="More">'+ic('dots')+'</button></div>'+
+    '<h2>Business summary</h2><div class="sum">'+
+      '<div class="card"><small>Total spend YTD</small><b>$684,250 <span class="pill pill--ok" style="vertical-align:4px">+14%</span> <span class="tiny muted" style="font-weight:400">vs. this time last year</span></b><div class="note">ⓘ See how you could earn more and increase float</div></div>'+
+      '<div class="card"><small>Upcoming payments</small><b>$126,400</b><span class="tiny muted">Next 14 days</span></div>'+
+      '<div class="card"><small>Missing expenses</small><b>9 items</b><span class="tiny muted">⚠ Missing expenses (9)</span></div></div>'+
+    '<div class="two"><div><div class="sec-head"><h2>Top accounts</h2><div class="toggle2">'+['Transfer','Pay'].map(function(m){return '<button data-act="acctmode" data-v="'+m+'" class="'+(S.acctMode===m?'on':'')+'">'+m+'</button>';}).join('')+'</div></div><div class="card">'+
+      topAcct('Business Flat Cash','1234','Payment due: 4 days','No preset spend limit','Current balance','$14,502.87')+
+      topAcct('Business Travel','7890','Payment due: 4 days','No preset spend limit','Current balance','$12,450.12')+
+      topAcct('Business Premier Checking','1834','Primary operating account','','Available balance','$84,260.00')+'</div></div>'+
+    '<div><div class="sec-head"><h2>Needs attention</h2><span class="tiny muted">7 new messages ›</span></div><div class="card">'+
+      att('doc','Supplier payment didn\'t go through','A scheduled ACH payment to a SaaS vendor failed and needs to be resolved before the due date.',1)+
+      att('receipt','2 items are blocking month-end close','Two pending transactions need a GL category before Bill Pay can complete the close.',1)+
+      att('link','QuickBooks needs to reconnect','Accounting sync is paused until the connection is restored — this may affect reconciliation and month-end close.',0,'ok')+
+      (isOwner()&&S.vision==='midterm'&&!S.biz.pending.legalName&&!S.nudge?att('building','Has your business information changed?','Take a minute to confirm your business details — it keeps your accounts in good standing.',0,'',' data-go="home/business-info"'):'')+
+    '</div></div></div>'+
+    '<div class="spend"><div><div class="sec-head"><h2>Spend overview</h2><div class="toggle2">'+['Month','Quarter','Year'].map(function(m){return '<button data-act="range" data-v="'+m+'" class="'+(S.spendRange===m?'on':'')+'">'+m+'</button>';}).join('')+'</div></div>'+
+      '<div style="display:flex;gap:28px"><div><span class="tiny muted">Total · last 12 months</span><b style="display:block;font-size:18px">$569,000</b></div><div><span class="tiny muted">MAY</span><b style="display:block;font-size:18px">$56,000</b></div></div><div class="bars">'+bars+'</div></div>'+
+      '<div class="watch"><span class="pill">Worth watching</span><b>Travel spend is growing faster than usual</b><p>Travel and entertainment spend is up 31% compared with the same period last year, driven mainly by hotel costs and the Northeast sales team.</p></div></div>');
+}
+function nudgeTop(){return S.nudge&&!S.nudgeDone&&isOwner()&&S.vision==='midterm'&&!S.biz.pending.legalName;}
+function topAcct(n,l,s1,s2,lab,amt){return '<div class="top-acct"><span class="chip"></span><div><b>'+n+'</b><small>···· '+l+' · '+s1+'</small>'+(s2?'<small>'+s2+'</small>':'')+'</div><div class="amt"><small>'+lab+'</small><b>'+amt+'</b></div>'+ic('chevR',14)+'</div>';}
+function att(i,t,p,urg,kind,extra){return '<div class="att"'+(extra||'')+' style="'+(extra?'cursor:pointer':'')+'"><span class="att__ic '+(kind==='ok'?'att__ic--ok':'')+'">'+ic(i,14)+'</span><div style="flex:1"><b>'+t+'</b> '+(urg?'<span class="pill pill--urgent">Urgent</span>':'')+'<p>'+p+'</p></div>'+ic('chevR',14)+'</div>';}
+
+function initials(n){return n.split(' ').map(function(x){return x[0];}).join('').slice(0,2).toUpperCase();}
+function team(){
+  var qy=S.teamQuery.toLowerCase();
+  var rows=S.team.filter(function(r){return !qy||r[0].toLowerCase().indexOf(qy)>-1||r[2].toLowerCase().indexOf(qy)>-1;}).map(function(r){
+    var st=r[3]==='Invited'?'<span class="pill pill--pending">Invited</span>':'<span class="pill pill--ok">Active</span>';
+    var em=r[0].toLowerCase().replace(/[^a-z ]/g,'').replace(' ','.')+'@bowmandesign.com';
+    return '<tr class="'+(S.newRows[r[0]]?'new':'')+'"><td><input type="checkbox" aria-label="Select '+esc(r[0])+'"></td><td><div class="who"><span class="av av--sm av--soft">'+initials(r[0])+'</span><div><b>'+esc(r[0])+'</b><small>'+em+'</small></div></div></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+st+'</td><td>'+r[4]+'</td><td>'+ic('dots',14)+'</td></tr>';}).join('');
+  var queue=S.pending.length?'<div class="banner"><b>'+S.pending.length+' new hire'+(S.pending.length>1?'s':'')+'</b> synced from Gusto need'+(S.pending.length>1?'':'s')+' your approval.</div>'+
+    '<div class="queue"><div class="queue__h">Pending approval ('+S.pending.length+')'+(canTeam()?'<button class="btn btn--sm btn--ghost" data-act="approve-all">Approve all</button>':'')+'</div>'+
+    S.pending.map(function(p,i){return '<div class="person"><span class="av av--sm av--soft">'+initials(p.n)+'</span><div><b>'+p.n+'</b><small>'+p.r+'</small></div>'+(canTeam()?'<button class="btn btn--sm btn--ghost" data-act="'+(p.act==='Review'?'review-hire':'approve')+'" data-i="'+i+'">'+p.act+'</button>':'')+'</div>';}).join('')+'</div>':'';
+  var menu=S.inviteMenu?'<div class="menu" style="right:0;top:42px"><button data-go="invite/1"><b>Invite a user</b><small>Add one teammate by email and set their role</small></button><button data-go="invite-hr/1"><b>Invite multiple users</b><small>Connect an HR system or bulk add via CSV</small></button><button data-go="preview/1"><b>Preview invite experience</b><small>See what a new hire sees when they accept</small></button></div>':'';
+  return shell('team','<div class="ov-head"><h1>Team</h1>'+(canTeam()?'<div class="rel"><button class="btn btn--strong" data-act="invite-menu" aria-haspopup="menu" aria-expanded="'+S.inviteMenu+'">Invite '+ic('chev',14)+'</button>'+menu+'</div>':'')+'</div>'+roleNote()+queue+
+    '<div class="tools"><label class="search">'+ic('search',14)+'<input data-input="team-q" value="'+esc(S.teamQuery)+'" placeholder="Search team members" aria-label="Search team members"></label><button class="edit">'+ic('plus',14)+'Add filter</button></div>'+
+    '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th style="width:30px"><input type="checkbox" aria-label="Select all"></th><th>Name</th><th>Role</th><th>Department</th><th>Status</th><th>Account</th><th style="width:30px"></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<div class="pager"><span>1–'+Math.min(12,S.team.length)+' of '+(S.team.length+24)+' users</span><span><span class="pill pill--info">1</span> &nbsp;2 &nbsp;3 ›</span></div>');
+}
+
+function pend(k){return S.biz.pending[k]?'<br><span class="pill pill--pending">Pending review</span>':'';}
+function fact(k,label,sub,val,act,extra){
+  var btn = !isOwner()?'' : act==='show'?'<button class="edit" data-act="ein">'+(S.biz.showEin?'Hide':'Show')+'</button>':'<button class="edit" data-act="open" data-m="'+act+'">'+ic('pencil')+'Edit</button>';
+  return '<div class="fact"><div class="fact__k"><b>'+label+(extra||'')+'</b><small>'+sub+'</small></div><div class="fact__v">'+esc(val)+pend(k)+srcChip(k)+'</div><div>'+btn+'</div></div>';
+}
+var SOURCES={legalName:'Verified by KYB · state business registry',structure:'From your Business Cash application · 2021',dba:'Added by Jessica Bowman · Mar 2024',address:'Confirmed by Jessica Bowman · today',naics:'Matched from IRS records',ein:'IRS · view only',revenue:'Self-reported · annual update'};
+function srcChip(k){return (S.vision==='tomorrow'&&S.source&&SOURCES[k])?'<br><span class="src">'+ic('link',12)+SOURCES[k]+'</span>':'';}
+function bizInfo(){
+  if(S.vision==='tomorrow') return tomorrow();
+  var b=S.biz, ein=b.showEin?b.ein:'••-•••'+b.ein.slice(-4);
+  return shell('business-info','<h1>Business info</h1><p class="sub">Facts about the business on file with Fairwind.</p>'+roleNote()+'<div class="facts">'+
+    fact('legalName','Legal business name','The official name your business is registered as.',b.legalName,'legal-name')+
+    fact('dba','Trade name (DBA)','The name you do business under.',b.dba,'dba')+
+    fact('structure','Legal business structure','How your business is organized.',b.structure,'structure')+
+    fact('address','Legal business address','Where your business is registered legally.',b.address,'address')+
+    fact('ein','Federal tax ID','The tax ID the IRS assigned to your business.',ein,'show',' <span class="pill">View only</span>')+
+    fact('naics','Industry (NAICS code)','How your business is classified.',b.naics,'naics')+
+    fact('revenue','Annual revenue','Your business\'s reported yearly revenue.',b.revenue,'revenue')+'</div>');
+}
+function contactBody(){
+  var ph=S.phones.map(function(p,i){return '<div class="cline"><span>'+esc(p.v)+' <span class="pill">'+p.tag+'</span></span>'+(isOwner()?'<button class="edit" data-act="open" data-m="phone" data-i="'+i+'">'+ic('pencil')+'Edit</button>':'')+'</div>';}).join('');
+  var em=S.emails.map(function(p,i){return '<div class="cline"><span>'+esc(p.v)+' <span class="pill">'+p.tag+'</span></span>'+(isOwner()?'<button class="edit" data-act="open" data-m="email" data-i="'+i+'">'+ic('pencil')+'Edit</button>':'')+'</div>';}).join('');
+  var mail = S.mailTab==='routing'
+    ? '<p class="tiny muted" style="margin:0 0 12px">Different addresses are set for different accounts. Go to Edit to review or change any of them.</p>'+S.routing.map(function(r,ri){return '<div class="route"><div class="route__acct">'+r.acct+'</div><div class="route__rows">'+r.rows.map(function(x,xi){var L=S.locations[x.loc]||S.locations[0];return '<div><span class="muted">'+x.type+'</span><span><b>'+esc(L.name)+'</b><small>'+esc(L.addr)+'</small>'+(isOwner()?'<button class="edit" style="float:right" data-act="open" data-m="route" data-i="'+ri+'" data-x="'+xi+'">'+ic('pencil')+'Edit</button>':'')+'</span></div>';}).join('')+'</div></div>';}).join('')
+    : '<p class="tiny muted" style="margin:0 0 4px">Where mail for Bowman Design Studio can be sent — separate from your legal business address. Shared across everyone connected to the business; used above when choosing an address.</p>'+S.locations.map(function(l,i){return '<div class="loc"><div><b>'+esc(l.name)+'</b> '+(l.def?'<span class="pill">Default</span>':'')+'<small>'+esc(l.addr)+'</small></div>'+(isOwner()?'<div class="loc__acts"><button class="edit" data-act="open" data-m="edit-location" data-i="'+i+'">Edit</button>'+(l.def?'':'<button class="edit" data-act="remove-loc" data-i="'+i+'">Remove</button>')+'</div>':'')+'</div>';}).join('')+(isOwner()?'<button class="addline" data-act="open" data-m="add-location">'+ic('plus',13)+'Add a mailing location</button>':'');
+  return '<div class="panel"><h2 style="font-size:15px">Phone and email</h2>'+
+    '<div class="eyebrow" style="margin-top:14px">Phone numbers</div>'+ph+(isOwner()?'<button class="addline" data-act="open" data-m="add-phone">'+ic('plus',13)+'Add a phone number</button>':'')+
+    '<div class="eyebrow" style="margin-top:6px">Email addresses</div>'+em+(isOwner()?'<button class="addline" data-act="open" data-m="add-email">'+ic('plus',13)+'Add an email address</button>':'')+
+    '<h2 style="font-size:15px;margin-top:12px">Mailing address</h2><div class="tabs" role="tablist"><button role="tab" data-act="mailtab" data-v="routing" class="'+(S.mailTab==='routing'?'on':'')+'">Where your mail goes</button><button role="tab" data-act="mailtab" data-v="locations" class="'+(S.mailTab==='locations'?'on':'')+'">Business mailing locations</button></div>'+mail+'</div>';
+}
+function contact(){
+  if(S.vision==='tomorrow'){S.tmTab='contact';return tomorrow();}
+  return shell('contact','<h1>Contact preferences</h1><p class="sub">How Fairwind reaches you about Bowman Design Studio.</p>'+roleNote()+contactBody());
+}
+function tomorrow(){
+  var b=S.biz, conflict=S.lob==='both'&&!S.addrResolved;
+  var ADDR=[['482 Harbor Row, Suite 3, Charleston, SC 29401','on your Business Cash ··1234'],['1150 King St, Charleston, SC 29403','on your Business Checking ··1834']];
+  var alert = conflict ? '<div class="alert-y" role="group" aria-label="Address conflict"><b>'+ic('alert',15)+'We have 2 business addresses on file</b><p>Your accounts don\'t match. Choose the right one and we\'ll use it for all your accounts.</p>'+
+      ADDR.map(function(a,i){return '<label><input type="radio" name="addr" data-act="addr" data-i="'+i+'" '+(S.addrChoice===i?'checked':'')+'><span>'+a[0]+' <em>('+a[1]+')</em></span></label>';}).join('')+
+      '<button class="btn" data-act="use-addr">Use this address</button></div>'
+    : (S.lob==='both'&&S.addrResolved?'<div class="alert-ok">'+ic('check',15)+'Address updated on all 3 accounts. Nothing else needs your attention.</div>':'');
+  var head='<div class="eyebrow" style="text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px">Business info</div><div class="tm-head"><span class="av av--lg">BD</span><h1>Bowman Design Studio</h1><button class="tm-switch" data-act="switcher">Switch '+ic('chev',12)+'</button></div>'+
+    '<div class="tm-meta">LLC · Customer since 2021 · Part of <a href="#/space/holdings">Bowman Holdings</a> · <span class="verified">'+ic('shield',13)+'Verified</span></div>'+
+    '<div class="tabs" role="tablist"><button role="tab" data-act="tmtab" data-v="info" class="'+(S.tmTab==='info'?'on':'')+'">Business info</button><button role="tab" data-act="tmtab" data-v="contact" class="'+(S.tmTab==='contact'?'on':'')+'">Contact preferences</button></div>';
+  var body = S.tmTab==='contact' ? contactBody() :
+    '<p class="sub">Facts about the business itself, on file with Fairwind and used to verify the business (KYB).</p>'+alert+'<div class="facts">'+
+      fact('legalName','Legal business name','The registered legal name used to verify your business (KYB).',b.legalName+(/LLC$/.test(b.legalName)?'':' LLC'),'legal-name')+
+      fact('structure','Business structure','How your business is legally organized.',b.structure,'structure')+
+      fact('dba','Trade name (DBA)','A name you do business under, if different from your legal name.',b.dba,'dba')+
+      fact('naics','NAICS code','The industry classification used for your business.',b.naics.replace(/^(.*) \((\d+)\)$/,'$2 — $1'),'naics')+
+      fact('address','Legal business address','Where the business is registered.',S.lob==='both'&&S.addrResolved?ADDR[S.addrChoice][0]:b.address,'address')+
+    '</div>';
+  return shell(S.tmTab==='contact'?'contact':'business-info',roleNote()+head+body);
+}
+function stub(key,title,space){
+  if(space&&space!=='bds'){
+    var s=SPACES[space];
+    return shell('overview','<h1>'+s.n+'</h1><p class="sub">'+(space==='marsh'?'Authorized user view':'Owner view')+' — prototype stub for this Space.</p><div class="stub"><div class="card"><small>Available cash</small><b>'+(space==='anchor'?'$42,180':space==='marsh'?'$18,940':'$126,300')+'</b></div><br>Prototype stub — only Bowman Design Studio has the full experience.</div>',space);
+  }
+  return shell(key,'<h1>'+title+'</h1><div class="stub">Prototype stub — '+title+' sits in the shared core and wasn\'t part of the Business Profile scope. The navigation is shown so the information architecture reads in context.</div>');
+}
+function profile(){
+  if(!isOwner()) return profileOther();
+  function row(label,val,m){return '<div class="fact"><div class="fact__k"><b>'+label+'</b></div><div class="fact__v">'+esc(val)+'</div><div><button class="edit" data-act="open" data-m="'+m+'">'+ic('pencil')+'Edit</button></div></div>';}
+  function biz(av,cls,name,ph,em,mail){return '<div style="margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;background:var(--surface);padding:10px 14px"><span class="av av--sm '+cls+'">'+av+'</span><div><b style="font-size:13.5px">'+name+'</b><small class="muted" style="display:block;font-size:11.5px">Owner</small></div></div><div style="padding:0 14px">'+
+    '<div class="fact" style="grid-template-columns:160px 1fr auto"><div class="fact__k"><b>Phone number</b></div><div class="fact__v">'+ph+'</div><div><span class="edit">'+ic('pencil')+'Edit</span></div></div>'+
+    '<div class="fact" style="grid-template-columns:160px 1fr auto"><div class="fact__k"><b>Email address</b></div><div class="fact__v">'+em+'</div><div><span class="edit">'+ic('pencil')+'Edit</span></div></div>'+
+    '<div class="fact" style="grid-template-columns:160px 1fr auto;border-bottom:0"><div class="fact__k"><b>Mailing address</b></div><div class="fact__v">'+mail+'</div><div><span class="edit">'+ic('pencil')+'Edit</span></div></div></div></div>';}
+  var m=S.me;
+  return '<header class="topbar topbar--wide">'+logo()+''+meBtn()+''+meMenu()+'</header>'+
+    '<div style="max-width:820px;margin:0 auto;padding:8px 24px 64px"><button class="lnk tiny" data-go="landing" style="display:inline-flex;gap:4px;align-items:center">'+ic('back',13)+'My Fairwind</button><h1 style="margin-top:6px">Your profile</h1><p class="sub">Your personal details and how you\'re reached — including for each business you\'re connected to.</p>'+
+    '<div class="group"><h2>Personal details</h2><p class="sub">Your legal identity on file with Fairwind.</p><div class="facts">'+row('Legal name',m.legalName,'me-legal')+row('Preferred name',m.preferred,'me-preferred')+row('Residential address',m.residential,'me-res')+'</div></div>'+
+    '<div class="group"><h2>Personal contact info</h2><p class="sub">Used for sign-in and personal accounts.</p><div class="facts">'+row('Phone number',m.phone,'me-phone')+row('Email address',m.email,'me-email')+row('Mailing address',m.mailing,'me-mail')+'</div></div>'+
+    '<div class="group"><h2>Businesses you\'re connected to</h2><p class="sub">How you\'re contacted about each one — the same records shown on each business\'s Contact preferences page.</p>'+
+      biz('BD','','Bowman Design Studio',esc(S.phones[0].v),esc(S.emails[0].v),'Custom by account — Business Office, Studio Annex, and a PO Box')+
+      biz('AP','av--ap','Anchor Print Company','843-555-0288','jessica@anchorprint.co','Same as your personal default')+'</div></div>';
+}
+
+
+function landingOther(){
+  var w=who(), mgr=S.role==='manager';
+  var biz = mgr
+    ? '<div class="acct-card acct-card--b"><div class="acct-card__top"><div><div class="eyebrow" style="color:rgba(255,255,255,.65)">Business · '+w.role+'</div><div class="acct-card__name">Bowman Design Studio</div></div><button class="btn btn--sm btn--ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-go="home/overview">View '+ic('arrow',14)+'</button></div><div class="bigs"><div><b>$84,260</b><small>Available cash</small></div><div><b>$11,588</b><small>Card balances</small></div></div><div class="dotline"><i></i>3 new hires waiting for approval</div><div class="alist">'+arow('Business Checking','1834','$84,260','Primary operating account','chip--n')+arow('Business Cash','1234','$10,294','Payment due May 24','chip--g')+arow('Business Travel','7890','$1,294','Payment due May 24','chip--n')+'</div></div>'
+    : '<div class="acct-card acct-card--b"><div class="acct-card__top"><div><div class="eyebrow" style="color:rgba(255,255,255,.65)">Business · '+w.role+'</div><div class="acct-card__name">Bowman Design Studio</div></div><button class="btn btn--sm btn--ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" data-go="home/overview">View '+ic('arrow',14)+'</button></div><div class="bigs"><div><b>$1,240</b><small>Spent this month</small></div><div><b>$2,500</b><small>Monthly limit</small></div></div><div class="dotline"><i></i>2 transactions need a receipt</div><div class="alist">'+arow('Business Flat Cash','4417','$1,240','Your card','chip--g')+'</div></div>';
+  return '<header class="topbar topbar--wide">'+logo()+'<div style="display:flex;gap:16px;align-items:center"><span class="help">'+ic('help',14)+'Need help?</span>'+meBtn()+'</div>'+meMenu()+'</header>'+
+    '<div class="land"><h1>Good morning, '+w.first+'</h1><div class="land__grid">'+
+    '<div class="acct-card acct-card--p"><div class="eyebrow">Personal</div><b style="font-size:16px;font-weight:600">No personal accounts yet</b><p class="muted" style="margin:0;font-size:13px">You\'re here because Bowman Design Studio added you. Your login stays yours — if you open a personal account later, it shows up beside the business.</p><button class="lnk--blue" style="text-align:left">Explore personal accounts ›</button></div>'+biz+'</div></div>';
+}
+function overviewUser(){
+  var w=who();
+  var tx=[['Delta Air Lines','Oct 9','$486.20',1],['Hilton Garden Inn','Oct 10','$312.88',1],['Uber','Oct 11','$38.40',0],['Blue Bottle Coffee','Oct 12','$22.15',0],['Figma','Oct 13','$45.00',0]];
+  return shell('overview','<div class="ov-head"><div><h1>Good afternoon, '+w.first+'</h1><p class="sub">Your Bowman Design Studio card<br>Wednesday, October 14</p></div><span class="pill" style="font-size:11px;padding:4px 9px">'+w.role+'</span></div>'+
+    '<div class="qa"><button>'+ic('lock')+'Lock card</button><button>'+ic('card')+'View card number</button><button>'+ic('upload')+'Submit receipt</button></div>'+
+    '<div class="two" style="margin-top:6px"><div><div class="sec-head"><h2>Your card</h2></div><div class="card" style="padding:18px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">'+
+      '<div class="vcard" style="background:linear-gradient(140deg,#4f6d8f,#34486a)"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 20 13 2c1.6 7 4.4 12.6 8 18z"/></svg>Fairwind</span><span class="vcard__chip"></span><div><small>Business Flat Cash ··4417</small><div style="font-weight:600">'+w.name+'</div></div></div>'+
+      '<div style="flex:1;min-width:180px"><span class="tiny muted">Spent this month</span><b style="display:block;font-size:22px;font-weight:600">$1,240 <span class="tiny muted" style="font-weight:400">of $2,500</span></b><div class="prog" style="margin:10px 0"><i style="width:50%"></i></div><span class="tiny muted">Resets Nov 1 · set by Jessica Bowman</span></div></div></div>'+
+    '<div><div class="sec-head"><h2>Needs attention</h2><span class="tiny muted">2 items</span></div><div class="card">'+
+      att('receipt','Receipt needed · Delta Air Lines','$486.20 on Oct 9. Add a receipt so finance can close the month.',0)+
+      att('receipt','Receipt needed · Hilton Garden Inn','$312.88 on Oct 10. Add a receipt so finance can close the month.',0)+'</div></div></div>'+
+    '<div style="margin-top:26px"><div class="sec-head"><h2>Recent transactions</h2></div><table class="tbl"><thead><tr><th>Merchant</th><th>Date</th><th>Amount</th><th>Receipt</th></tr></thead><tbody>'+
+      tx.map(function(t){return '<tr><td><b>'+t[0]+'</b></td><td>'+t[1]+'</td><td>'+t[2]+'</td><td>'+(t[3]?'<span class="pill pill--pending">Needed</span>':'<span class="pill pill--ok">Added</span>')+'</td></tr>';}).join('')+'</tbody></table></div>'+
+    '<div class="banner" style="margin-top:22px">'+ic('lock')+'<span>As an Authorized User you see your own card and transactions. Business balances, people and business facts are for Owners and Account Managers.</span></div>');
+}
+function profileOther(){
+  var w=who();
+  function row(l,v){return '<div class="fact"><div class="fact__k"><b>'+l+'</b></div><div class="fact__v">'+esc(v)+'</div><div><span class="edit">'+ic('pencil')+'Edit</span></div></div>';}
+  return '<header class="topbar topbar--wide">'+logo()+meBtn()+meMenu()+'</header><div style="max-width:820px;margin:0 auto;padding:8px 24px 64px"><button class="lnk tiny" data-go="landing" style="display:inline-flex;gap:4px;align-items:center">'+ic('back',13)+'My Fairwind</button><h1 style="margin-top:6px">Your profile</h1><p class="sub">Your personal details and how you\'re reached — including for each business you\'re connected to.</p>'+
+    '<div class="group"><h2>Personal details</h2><p class="sub">Your legal identity on file with Fairwind.</p><div class="facts">'+row('Legal name',w.name)+row('Preferred name',w.first)+row('Residential address',w.res)+'</div></div>'+
+    '<div class="group"><h2>Personal contact info</h2><p class="sub">Used for sign-in. It stays yours if you leave the business.</p><div class="facts">'+row('Phone number',w.phone)+'</div></div>'+
+    '<div class="group"><h2>Businesses you\'re connected to</h2><p class="sub">The business sets your work details. You keep your personal ones.</p><div style="margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;background:var(--surface);padding:10px 14px"><span class="av av--sm">BD</span><div><b style="font-size:13.5px">Bowman Design Studio</b><small class="muted" style="display:block;font-size:11.5px">'+w.role+'</small></div></div><div style="padding:0 14px">'+
+      '<div class="fact" style="grid-template-columns:160px 1fr auto"><div class="fact__k"><b>Work email</b></div><div class="fact__v">'+w.email+'</div><div><span class="tiny muted">Set by the business</span></div></div>'+
+      '<div class="fact" style="grid-template-columns:160px 1fr auto;border-bottom:0"><div class="fact__k"><b>Card mailing address</b></div><div class="fact__v">Business Office · 482 Harbor Row, Suite 3, Charleston, SC 29401</div><div><span class="tiny muted">Set by the business</span></div></div></div></div></div></div>';
+}
+
+/* ── wizard helper ── */
+function wizard(o){
+  var pct=Math.round(o.step/o.total*100);
+  return (o.preview?'<div class="preview-bar"><span><b>Preview</b> · this is what your new hire sees when they accept</span><button class="lnk" data-go="home/team">Exit preview →</button></div>':'')+
+    '<div class="wz"><div class="wz__top">'+logo()+'<button class="icon-btn" data-go="'+(o.close||'home/team')+'" aria-label="Close">'+ic('x',18)+'</button></div>'+
+    '<div class="wz__bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="wz__body'+(o.aside?' has-aside':'')+'"><div>'+(o.h?'<h1>'+o.h+'</h1>':'')+(o.sub?'<p class="sub">'+o.sub+'</p>':'')+o.body+'</div>'+(o.aside?'<div class="wz__aside">'+o.aside+'</div>':'')+'</div>'+
+    '<div class="wz__foot">'+(o.back?'<button class="lnk" data-go="'+o.back+'">Back</button>':'<span></span>')+(o.next?'<button class="btn" '+(o.nextAct?'data-act="'+o.nextAct+'"':'data-go="'+o.next+'"')+(o.disabled?' disabled':'')+'>'+(o.nextLabel||'Continue')+'</button>':'')+'</div></div>';
+}
+function inp(label,key,val,ph,full){return '<label class="field"'+(full?' style="grid-column:1/-1"':'')+'><span>'+label+'</span><input class="input" data-bind="'+key+'" value="'+esc(val||'')+'"'+(ph?' placeholder="'+ph+'"':'')+'></label>';}
+
+function inviteFlow(step){
+  var v=S.inv;
+  if(step===1) return wizard({step:1,total:3,h:'Invite a user',body:'<button class="lnk--blue" data-go="invite-hr/1" style="display:inline-flex;gap:6px;align-items:center;margin-bottom:20px">'+ic('users',14)+'Inviting multiple users or an advisor team?</button><div class="row2">'+inp('Legal first name','inv.first',v.first)+inp('Legal last name','inv.last',v.last)+'</div>'+inp('Email','inv.email',v.email)+inp('Job title (Optional)','inv.title',v.title)+inp('Department (Optional)','inv.dept',v.dept),back:'home/team',next:'invite/2'});
+  if(step===2){
+    var roles=[['Employee','Can be issued cards, but can\'t view sensitive bank account info.'],['Authorized User','Can use assigned cards and see their own transactions.'],['Account Manager','Can manage cards, payments and team members, but can\'t change business facts.']];
+    return wizard({step:2,total:3,h:'Choose their role',sub:'Roles decide what they can see and do in Bowman Design Studio.',body:roles.map(function(r){return '<label class="optcard'+(v.role===r[0]?' on':'')+'"><input type="radio" name="role" data-act="inv-role" data-v="'+r[0]+'" '+(v.role===r[0]?'checked':'')+'><div><b>'+r[0]+'</b><small>'+r[1]+'</small></div></label>';}).join('')+'<label class="check" style="margin-top:12px"><input type="checkbox" data-act="inv-card" '+(v.card?'checked':'')+'>Issue a virtual card when they accept</label>',back:'invite/1',next:'invite/3'});
+  }
+  var name=(v.first||'New')+' '+(v.last||'teammate');
+  return wizard({step:3,total:3,h:'Review and send',sub:'They\'ll get an email to finish setting up their access.',body:'<dl class="kv"><dt>Name</dt><dd>'+esc(name)+'</dd><dt>Email</dt><dd>'+esc(v.email||'—')+'</dd><dt>Role</dt><dd>'+v.role+'</dd><dt>Department</dt><dd>'+esc(v.dept||'—')+'</dd><dt>Virtual card</dt><dd>'+(v.card?'Issued on acceptance':'No card')+'</dd></dl>',back:'invite/2',next:'x',nextAct:'send-invite',nextLabel:'Send invite'});
+}
+function hrFlow(step){
+  var tot=6;
+  if(step===1) return wizard({step:1,total:tot,h:'Choose your HR system',sub:'Select the payroll or HR provider you want to connect.',body:'<div class="tiles">'+['Gusto','Justworks','Workday','Rippling','Deel','ADP'].map(function(n){return '<button class="tile'+(S.hr===n?' on':'')+'" data-act="hr" data-v="'+n+'">'+n+'</button>';}).join('')+'</div>',back:'home/team',next:'invite-hr/2'});
+  if(step===2) return wizard({step:2,total:tot,h:'Connect to '+S.hr,sub:'Fairwind will read a few details so you don\'t have to retype them.',body:'<div class="card" style="padding:16px"><b>We\'ll be able to see</b><ul class="steps"><li><i>✓</i>Names and work emails</li><li><i>✓</i>Job titles and departments</li><li><i>✓</i>Start dates, so new hires show up for approval</li></ul><b>We won\'t see</b><ul class="steps"><li><i>×</i>Salary, tax or bank details</li></ul></div>',back:'invite-hr/1',next:'invite-hr/3',nextLabel:'Connect to '+S.hr});
+  if(step===3) return wizard({step:3,total:tot,h:'You\'re connected to '+S.hr,sub:'We matched your '+S.hr+' directory against your team on Fairwind.',body:'<div class="stat3"><div class="card"><b>4</b><small>New people to invite</small></div><div class="card"><b>1</b><small>Missing a work email</small></div><div class="card"><b>11</b><small>Already on your team</small></div></div><p class="tiny muted">New hires added in '+S.hr+' will appear in Team &amp; people for your approval.</p>',back:'invite-hr/2',next:'invite-hr/4'});
+  if(step===4) return wizard({step:4,total:tot,h:'Select who to invite and their access',sub:'Roles decide what each person can see and do.',body:'<div class="card">'+S.hrPeople.map(function(p,i){return '<div class="person"><input type="checkbox" data-act="hr-pick" data-i="'+i+'" '+(p.on?'checked':'')+(p.warn?' disabled':'')+' aria-label="Invite '+p.n+'"><span class="av av--sm av--soft">'+initials(p.n)+'</span><div><b>'+p.n+'</b><small>'+(p.warn?'<span style="color:var(--urgent)">'+p.warn+'</span>':p.d)+'</small></div><select class="input" style="width:auto;padding:5px 8px;font-size:12.5px" data-hrrole="'+i+'"'+(p.warn?' disabled':'')+'>'+['Employee','Authorized User','Account Manager'].map(function(r){return '<option'+(p.role===r?' selected':'')+'>'+r+'</option>';}).join('')+'</select></div>';}).join('')+'</div>',back:'invite-hr/3',next:'invite-hr/5'});
+  var chosen=S.hrPeople.filter(function(p){return p.on;});
+  if(step===5) return wizard({step:5,total:tot,h:'Issue cards to your team',sub:'Virtual cards are ready the moment they accept. You can set limits per person.',aside:'<div class="vcard"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 20 13 2c1.6 7 4.4 12.6 8 18z"/></svg>Fairwind</span><span class="vcard__chip"></span><div><small>Virtual card</small><div style="font-weight:600">Bowman Design Studio</div></div></div><p style="margin-top:16px">Cards are issued under Business Cash ··1234</p>',
+    body:'<div class="card">'+chosen.map(function(p){return '<div class="person"><span class="av av--sm av--soft">'+initials(p.n)+'</span><div><b>'+p.n+'</b><small>'+p.role+'</small></div><label class="check"><input type="checkbox" checked>Virtual card</label><select class="input" style="width:auto;padding:5px 8px;font-size:12.5px" aria-label="Monthly limit"><option>$1,000 / mo</option><option>$2,500 / mo</option><option>$5,000 / mo</option></select></div>';}).join('')+'</div>',back:'invite-hr/4',next:'invite-hr/6'});
+  return wizard({step:6,total:tot,h:'Review and send invites',sub:chosen.length+' people will get an email to finish setting up their access.',body:'<div class="card">'+chosen.map(function(p){return '<div class="person"><span class="av av--sm av--soft">'+initials(p.n)+'</span><div><b>'+p.n+'</b><small>'+p.d+'</small></div><span class="pill">'+p.role+'</span></div>';}).join('')+'</div>',back:'invite-hr/5',next:'x',nextAct:'send-hr',nextLabel:'Send '+chosen.length+' invites'});
+}
+function previewFlow(step){
+  var v=S.preview;
+  if(step===1) return '<div class="preview-bar"><span><b>Preview</b> · this is what your new hire sees when they accept</span><button class="lnk" data-go="home/team">Exit preview →</button></div><div class="wz"><div class="wz__top">'+logo()+'</div><div class="wz__body"><div class="invite">'+
+    '<div class="invite__from"><span class="av av--sm av--soft">FB</span><div><b>Fairwind Business</b><small>to jordan.rivera@email.com</small></div></div><h1 style="font-size:30px">You\'re invited to join Bowman Design Studio</h1>'+
+    '<p>Jessica Bowman invited you to join <b>Bowman Design Studio</b> on Fairwind Business as an <b>Employee</b>. Finish setting up your access below.</p>'+
+    '<dl><div><dt>Your role: </dt><dd>Employee — can be issued cards, but can\'t view sensitive bank account info</dd></div><div><dt>Permissions: </dt><dd>Submit their own expenses</dd></div><div><dt>Note from Jessica: </dt><dd>"Use this card for team lunches and client travel."</dd></div></dl>'+
+    '<p class="tiny muted">After you accept, you\'ll confirm your details and add your contact info and mailing address.</p><div style="display:flex;gap:10px;margin-top:16px"><button class="btn" data-go="preview/2">Accept invitation</button><button class="btn btn--ghost" data-go="home/team">Decline</button></div></div></div></div>';
+  if(step===2) return wizard({preview:1,step:2,total:5,h:'Confirm your details',sub:'Jessica added these for you. Fix anything that isn\'t right.',close:'home/team',body:'<div class="row2">'+inp('Legal first name','preview.first',v.first)+inp('Legal last name','preview.last',v.last)+'</div>'+inp('Mobile phone','preview.phone',v.phone)+inp('Work email','x','jordan.rivera@bowmandesign.com')+'<p class="tiny muted">Your work email comes from Bowman Design Studio. Your phone stays personal — it\'s only used to sign in.</p>',back:'preview/1',next:'preview/3'});
+  if(step===3) return wizard({preview:1,step:3,total:5,h:'Add your mailing address',sub:'Where we\'ll send your cards and any paper statements.',close:'home/team',aside:'<div class="vcard"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 20 13 2c1.6 7 4.4 12.6 8 18z"/></svg>Fairwind</span><span class="vcard__chip"></span><div><small>Virtual card</small><div style="font-weight:600">'+esc(v.first+' '+v.last)+'</div></div></div><p style="margin-top:16px">Your Fairwind card and any paper statements will be sent here.</p>',
+    body:inp('Street address','preview.street',v.street,'123 Main St')+inp('Apartment, suite, etc. (optional)','preview.apt',v.apt)+'<div class="row3">'+inp('City','preview.city',v.city)+inp('State','preview.state',v.state)+inp('ZIP','preview.zip',v.zip)+'</div>',back:'preview/2',next:'preview/4'});
+  if(step===4) return wizard({preview:1,step:4,total:5,h:'Review and accept',sub:'One last look before you join Bowman Design Studio.',close:'home/team',body:'<dl class="kv" style="margin-bottom:20px"><dt>Name</dt><dd>'+esc(v.first+' '+v.last)+'</dd><dt>Role</dt><dd>Employee</dd><dt>Mailing address</dt><dd>'+esc(v.street||'123 Main St')+(v.city?', '+esc(v.city):'')+'</dd><dt>Card</dt><dd>Virtual card, ready on accept</dd></dl><div class="checklist"><label class="check"><input type="checkbox" data-act="agree" data-k="agree1" '+(v.agree1?'checked':'')+'>I agree to the Fairwind Business cardholder terms</label><label class="check"><input type="checkbox" data-act="agree" data-k="agree2" '+(v.agree2?'checked':'')+'>A virtual card will be issued to me for business use only</label></div>',back:'preview/3',next:'preview/5',nextLabel:'Accept and join',disabled:!(v.agree1&&v.agree2)});
+  return wizard({preview:1,step:5,total:5,close:'home/team',body:'<div class="done" style="padding-top:40px"><span class="done__ic">'+ic('check',18)+'</span><b style="font-size:20px;font-weight:500">You\'re all set, '+esc(v.first)+'</b><p>You\'re now part of Bowman Design Studio. Your virtual card is ready to use.</p></div>',back:'preview/4',next:'home/team',nextLabel:'Exit preview'});
+}
+function matchFlow(step){
+  var m=S.match;
+  var ACCTS=[['Business Cash','Business credit card ··8955','Bowman Design Studio LLC','204 Tern Court, Oxford, MD 21654','••-•••4821'],
+             ['Business Travel','Business credit card ··3214','Bowman Design Studio LLC','204 Tern Ct, Oxford, MD 21654','••-•••4821'],
+             ['Business Checking','Business checking account ··1234','Bowman Design LLC','204 Tern Ct, Oxford, MD 21654','••-•••4821']];
+  function frame(body,foot){return '<div class="wz"><div class="wz__top wz__top--center">'+logo()+'</div><div class="wz__body" style="max-width:640px">'+body+'</div><div class="wz__foot" style="justify-content:center;gap:12px">'+foot+'</div></div>';}
+  if(step===1) return frame('<h1>Let\'s bring your business accounts together</h1><p class="sub">These accounts look like they\'re part of Bowman Design Studio LLC. Bringing them together lets you manage all your business information in one place.</p><p style="font-weight:600;margin:18px 0 2px">Which accounts are part of Bowman Design Studio LLC?</p><p class="tiny muted" style="margin:0 0 12px">Select all that apply.</p>'+
+    ACCTS.map(function(a,i){return '<label class="optcard'+(m.sel[i]?' on':'')+'"><input type="checkbox" data-act="m-sel" data-i="'+i+'" '+(m.sel[i]?'checked':'')+'><div style="flex:1"><b>'+a[0]+'</b><small>'+a[1]+'</small><div class="eyebrow" style="margin-top:10px">Business details</div><dl class="kv" style="margin-top:4px"><dt>Legal business name</dt><dd>'+a[2]+'</dd><dt>Business structure</dt><dd>Limited liability company (LLC)</dd><dt>Physical address</dt><dd>'+a[3]+'</dd><dt>Tax ID (EIN)</dt><dd>'+a[4]+'</dd></dl></div></label>';}).join(''),
+    '<button class="lnk" data-go="landing">Not now</button><button class="btn" data-go="entity-match/2"'+(m.sel.filter(Boolean).length<2?' disabled':'')+'>Continue</button>');
+  if(step===2){
+    var names=['Bowman Design Studio LLC','Bowman Design LLC'], addrs=['204 Tern Court, Oxford, MD 21654','204 Tern Ct, Oxford, MD 21654'];
+    function grp(t,arr,k,where){return '<p style="font-weight:600;margin:20px 0 8px">'+t+'</p>'+arr.map(function(x,i){return '<label class="optcard'+(m[k]===i?' on':'')+'"><input type="radio" name="'+k+'" data-act="m-pick" data-k="'+k+'" data-i="'+i+'" '+(m[k]===i?'checked':'')+'><div><b>'+x+'</b><small>'+where[i]+'</small></div></label>';}).join('');}
+    return frame('<h1>Which details are correct?</h1><p class="sub">Your accounts don\'t all agree. Choose the details we should use for Bowman Design Studio everywhere.</p>'+grp('Legal business name',names,'name',['On Business Cash and Business Travel','On Business Checking'])+grp('Physical business address',addrs,'addr',['On Business Cash','On Business Travel and Business Checking']),
+      '<button class="lnk" data-go="entity-match/1">Back</button><button class="btn" data-act="match-done">Continue</button>');
+  }
+  return frame('<div class="done" style="padding-top:24px"><span class="done__ic">'+ic('check',18)+'</span><h1>Your accounts are together</h1><p style="font-size:14px">The accounts you selected are now part of Bowman Design Studio LLC, with one set of business details.</p></div><div class="card" style="margin-top:22px">'+ACCTS.filter(function(_,i){return m.sel[i];}).map(function(a){return '<div class="person"><span class="av av--sm av--soft">'+ic('card',12)+'</span><div><b>'+a[0]+'</b><small>'+a[1]+'</small></div><span class="pill pill--ok">Linked</span></div>';}).join('')+'</div><dl class="kv" style="margin-top:16px"><dt>Legal business name</dt><dd>'+['Bowman Design Studio LLC','Bowman Design LLC'][m.name]+'</dd><dt>Physical address</dt><dd>'+['204 Tern Court, Oxford, MD 21654','204 Tern Ct, Oxford, MD 21654'][m.addr]+'</dd></dl>',
+    '<button class="btn" data-go="home/overview">Go to Bowman Design Studio</button>');
+}
+
+/* ───────────────────────── modals ───────────────────────── */
+var M = {
+  'legal-name':function(){return {title:'Legal business name',step:'Edit legal name',fields:[{label:'Legal business name',value:S.biz.legalName}],
+    check:{label:'My business name is my personal legal name',value:S.me.legalName},note:'We\'ll confirm your new name before it takes effect. Most changes go through right away.',save:'Continue',
+    risk:function(){return true;},apply:function(v,p){S.biz.legalName=v[0];if(p)S.biz.pending.legalName=1;},done:['Legal name updated','Your new name is on file for Bowman Design Studio.']};},
+  dba:function(){return {title:'Trade name (DBA)',step:'Edit trade name',fields:[{label:'Trade name',value:S.biz.dba}],apply:function(v){S.biz.dba=v[0];},done:['Trade name updated','It\'ll show on statements from your next cycle.']};},
+  structure:function(){return {title:'Legal business structure',step:'Edit structure',fields:[{label:'Business structure',value:S.biz.structure,options:['Sole proprietorship','Partnership','Limited Liability Company (LLC)','S corporation','C corporation']}],risk:function(){return true;},apply:function(v,p){S.biz.structure=v[0];if(p)S.biz.pending.structure=1;},done:['Structure updated','Your business structure is saved.']};},
+  address:function(){return {title:'Legal business address',step:'Edit business address',fields:[{label:'Legal business address',value:S.biz.address}],apply:function(v){S.biz.address=v[0];},done:['Business address updated','Your new address is saved.']};},
+  naics:function(){return {title:'Industry (NAICS code)',step:'Find your industry',fields:[{label:'Industry (NAICS code)',value:S.biz.naics,naics:true}],
+    risk:function(v){return NAICS.some(function(n){return n[2]&&v[0].indexOf(n[1])>-1;});},apply:function(v,p){S.biz.naics=v[0];if(p)S.biz.pending.naics=1;},done:['Industry updated','You\'re all set. We\'ll let you know if anything else is needed.']};},
+  revenue:function(){return {title:'Annual revenue',step:'Edit annual revenue',fields:[{label:'Annual revenue',value:S.biz.revenue}],apply:function(v){S.biz.revenue=v[0];},done:['Revenue updated','Thanks for keeping this current.']};},
+  phone:function(i){return {title:'Edit phone number',step:'Edit phone number',fields:[{label:'Phone number',value:S.phones[i].v}],apply:function(v){S.phones[i].v=v[0];},done:['Phone number updated','This change is reflected everywhere this phone number is used.']};},
+  email:function(i){return {title:'Edit email address',step:'Edit email address',fields:[{label:'Email address',value:S.emails[i].v}],apply:function(v){S.emails[i].v=v[0];},done:['Email address updated','This change is reflected everywhere this email is used.']};},
+  'add-phone':function(){return {title:'Add phone number',step:'Add a phone number',fields:[{label:'Phone number',value:'',hint:'This is added for Bowman Design Studio'}],apply:function(v){S.phones.push({v:v[0]||'555-310-2211',tag:'Business'});},done:['Phone number added','This is now on file for Bowman Design Studio.']};},
+  'add-email':function(){return {title:'Add email address',step:'Add an email address',fields:[{label:'Email address',value:'',hint:'This is added for Bowman Design Studio'}],apply:function(v){S.emails.push({v:v[0]||'hello@bowmandesign.com',tag:'Business'});},done:['Email address added','This is now on file for Bowman Design Studio.']};},
+  'add-location':function(){return {title:'Add mailing location',step:'Add mailing location',fields:[{label:'Nickname',value:''},{label:'Street address',value:''}],apply:function(v){S.locations.push({name:v[0]||'Warehouse',addr:v[1]||'88 Meeting St, Charleston, SC 29401'});S.mailTab='locations';},done:['Mailing location added','Anyone connected to the business can now send mail here.']};},
+  'edit-location':function(i){var l=S.locations[i];return {title:'Edit mailing location',step:'Edit '+l.name,fields:[{label:'Nickname',value:l.name},{label:'Street address',value:l.addr}],apply:function(v){l.name=v[0];l.addr=v[1];},done:['Location updated','Accounts using this location will use the new address.']};},
+  route:function(i,x){var r=S.routing[i].rows[x];return {title:'Where your mail goes',step:S.routing[i].acct+' · '+r.type,fields:[{label:'Send to',value:S.locations[r.loc].name,options:S.locations.map(function(l){return l.name;})}],apply:function(v){r.loc=S.locations.findIndex(function(l){return l.name===v[0];});},done:['Mail routing updated',S.routing[i].acct+' '+r.type.toLowerCase()+' will go here from now on.']};},
+  'me-legal':function(){return {title:'Legal name',step:'Edit legal name',fields:[{label:'Legal name',value:S.me.legalName}],risk:function(){return true;},apply:function(v){S.me.legalName=v[0];},done:['Legal name updated','']};},
+  'me-preferred':function(){return {title:'Preferred name',step:'Edit preferred name',fields:[{label:'Preferred name',value:S.me.preferred}],apply:function(v){S.me.preferred=v[0];},done:['Preferred name updated','This is what we\'ll call you.']};},
+  'me-res':function(){return {title:'Residential address',step:'Edit residential address',fields:[{label:'Residential address',value:S.me.residential}],apply:function(v){S.me.residential=v[0];},done:['Address updated','']};},
+  'me-phone':function(){return {title:'Phone number',step:'Edit phone number',fields:[{label:'Phone number',value:S.me.phone}],apply:function(v){S.me.phone=v[0];},done:['Phone number updated','Businesses that use your personal default will use this too.']};},
+  'me-email':function(){return {title:'Email address',step:'Edit email address',fields:[{label:'Email address',value:S.me.email}],apply:function(v){S.me.email=v[0];},done:['Email updated','Businesses that use your personal default will use this too.']};},
+  'me-mail':function(){return {title:'Mailing address',step:'Edit mailing address',fields:[{label:'Mailing address',value:S.me.mailing}],apply:function(v){S.me.mailing=v[0];},done:['Mailing address updated','']};},
+  'review-hire':function(){return {title:'Review new hire',step:'Susie Davis · synced from Gusto',fields:[{label:'Role on Fairwind',value:'Employee',options:['Employee','Authorized User','Account Manager']}],
+    note:'Gusto lists Susie as Finance · Analyst. Finance roles often need Account Manager access — check before approving.',save:'Approve',apply:function(v){approveAt(S.pending.findIndex(function(p){return p.n==='Susie Davis';}),v[0]);},done:['Susie Davis approved','She\'ll get an email to finish setting up her access.']};}
+};
+function openModal(name,i,x,step){ if(!M[name])return; var m=M[name](i,x); m.name=name; m.stage=step||'edit'; m.vals=m.fields.map(function(f){return f.value;}); m.checked=false; m.file=false; S.modal=m; S.switcher=false; S.inviteMenu=false; renderOverlay(); }
+function modalHtml(){
+  var m=S.modal; if(!m) return '';
+  var pct=m.stage==='edit'?40:m.stage==='confirm'?72:100, body='';
+  if(m.stage==='edit'){
+    body='<div class="modal__step">'+m.step+'</div>'+m.fields.map(function(f,i){
+      var dis=m.check&&m.checked;
+      if(f.options) return '<label class="field"><small>'+f.label+'</small><select class="input" data-mv="'+i+'">'+f.options.map(function(o){return '<option'+(o===m.vals[i]?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select></label>';
+      if(f.naics){var qv=(m.vals[i]||'').toLowerCase();return '<label class="field"><small>'+f.label+'</small><input class="input" data-mv="'+i+'" data-naics value="'+esc(m.vals[i])+'" autocomplete="off"></label><div class="opts" id="naics-opts">'+naicsOpts(m.vals[i])+'</div>';}
+      return '<label class="field"><small>'+f.label+'</small><input class="input" data-mv="'+i+'" value="'+esc(m.vals[i])+'"'+(dis?' disabled':'')+'>'+(f.hint?'<span class="tiny muted">'+f.hint+'</span>':'')+'</label>';
+    }).join('')+(m.check?'<label class="check"><input type="checkbox" data-act="m-check" '+(m.checked?'checked':'')+'>'+m.check.label+'</label>':'')+(m.note?'<p class="modal__note"'+(m.check?'':' style="margin-left:0"')+'>'+m.note+'</p>':'')+
+      '<div class="modal__foot"><button class="btn" data-act="m-save">'+(m.save||'Save')+'</button></div>';
+  } else if(m.stage==='confirm'){
+    body='<div class="modal__step">Confirm your change</div><div class="done"><span class="done__ic done__ic--warn">'+ic('alert',18)+'</span><b>One more step</b><p>We need one document to confirm this change.</p></div><ul class="steps"><li><i>1</i>Upload one document</li><li><i>2</i>We\'ll review it and update you — usually 2–3 business days</li></ul>'+
+      (m.file?'<div class="file">'+ic('doc',18)+'<div>document.pdf<small>Ready to submit</small></div><button class="lnk tiny" data-act="m-unfile">Remove</button></div>':'<button class="drop" data-act="m-file">'+ic('upload',18)+'<br>Drag a file here, or <b>choose a file</b><br><span class="tiny">A government or IRS document that shows the change, like a filed name change or articles of organization</span></button>')+
+      '<div class="modal__foot"><button class="lnk" data-act="m-back">Back</button><button class="btn" data-act="m-submit"'+(m.file?'':' disabled')+'>Submit for review</button></div>';
+  } else {
+    body='<div class="modal__step">Done</div><div class="done"><span class="done__ic">'+ic('check',18)+'</span><b>'+m.done[0]+'</b><p>'+m.done[1]+'</p></div><div class="modal__foot"><button class="btn" data-act="m-close">Done</button></div>';
+  }
+  return '<div class="scrim" data-act="m-scrim"><div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(m.title)+'"><button class="modal__x" data-act="m-close" aria-label="Close">'+ic('x',16)+'</button><h3>'+m.title+'</h3><div class="prog"><i style="width:'+pct+'%"></i></div>'+body+'</div></div>';
+}
+function naicsOpts(val){var qv=(val||'').toLowerCase();if(NAICS.some(function(n){return (n[0]+' ('+n[1]+')').toLowerCase()===qv;}))qv='';var list=NAICS.filter(function(n){var s=(n[0]+' ('+n[1]+')').toLowerCase();return !qv||s.indexOf(qv)>-1||qv===s||qv.indexOf(n[1])>-1;});if(!list.length)list=NAICS;return list.map(function(n){var s=n[0]+' ('+n[1]+')';return '<button data-act="naics-pick" data-v="'+esc(s)+'" class="'+(s===val?'on':'')+'">'+s+'</button>';}).join('');}
+
+/* ───────────────────────── story notes ───────────────────────── */
+var STORY = {
+  landing:['The front door','Personal and business side by side. One person, one login — the business is a Space you step into, not a separate account.'],
+  overview:['Business home','Leads with what needs a decision, not product tiles. The old yearly "call us" pop-up becomes a nudge you can act on right here.'],
+  team:['Team management','HR sync turns onboarding into an approval queue. Owners approve people, not paperwork — and teammates never land on a business they don\'t own.'],
+  'business-info':['Business facts','The same Edit pattern on every row. The risk threshold decides what happens after Save — most changes go through right away; a few need one document.'],
+  contact:['Contact preferences','One personal default, overridable per business, routed per account. This is what stops messages going to the wrong place.'],
+  profile:['Your profile','Identity sits above every Space: one set of personal details, and a clear view of how each business reaches you.'],
+  'entity-match':['Entity matching','Instead of a yearly check-in, matching happens in the backend. The customer only confirms the conflicts.'],
+  invite:['Inviting one person','Roles decide what someone can see. The default role (Employee) can hold a card without seeing sensitive bank info.'],
+  'invite-hr':['Inviting a whole team','Connect the HR system once; new hires show up for approval from then on.'],
+  preview:['The invitee\'s side','Owners can preview exactly what a new hire sees. The invitee confirms rather than retypes.'],
+  space:['The switcher','Scales with a person\'s life: personal, household, and nested businesses in one menu.'],
+  tomorrow:['Tomorrow · perpetual KYC','Conflicts surface as a choice the customer can act on, not a call to the bank. "Show where it came from" makes every fact traceable.']
+};
+
+/* ───────────────────────── render ───────────────────────── */
+var stage=document.getElementById('stage'), overlay=document.getElementById('overlay'), ctl=document.getElementById('ctl');
+function view(r){
+  var a=r.a, b=r.b, n=parseInt(b,10)||1;
+  if(a==='landing') return landing();
+  if(a==='profile') return profile();
+  if(a==='invite') return inviteFlow(n);
+  if(a==='invite-hr') return hrFlow(n);
+  if(a==='preview') return previewFlow(n);
+  if(a==='entity-match') return matchFlow(n);
+  if(a==='space') return b==='personal'?landing():stub('overview','',b||'anchor');
+  if(a==='home'){
+    if(!canSee(b||'overview')) return noAccess(b,(NAV1.concat(NAV2).filter(function(x){return x[0]===b;})[0]||[0,'This page'])[1]);
+    if(b==='team') return team();
+    if(b==='business-info'){S.tmTab='info';return bizInfo();}
+    if(b==='contact') return contact();
+    if(b==='accounts') return stub('accounts','Accounts & balances');
+    if(b==='cards') return stub('cards','Cards & controls');
+    if(b==='transactions') return stub('transactions','Transactions');
+    if(b==='billpay') return stub('billpay','Bill pay');
+    if(b==='roles') return stub('roles','Roles & access');
+    return overview();
+  }
+  return landing();
+}
+function storyKey(r){ if(r.a==='home'&&(r.b==='business-info'||r.b==='contact')&&S.vision==='tomorrow') return 'tomorrow'; if(r.a==='home') return r.b||'overview'; return r.a; }
+function render(){
+  var r=route();
+  stage.innerHTML=view(r);
+  renderCtl(r);
+  renderOverlay();
+}
+function renderOverlay(){
+  var r=route(), k=storyKey(r), st=S.story&&!S.embed&&STORY[k]&&!S.modal;
+  overlay.innerHTML=modalHtml()+(st?'<aside class="story" aria-live="polite"><b>'+STORY[k][0]+'</b>'+STORY[k][1]+'</aside>':'')+(S.toast?'<div class="toast" role="status">'+ic('check',14)+S.toast+'</div>':'');
+}
+function toast(msg){S.toast=msg;renderOverlay();clearTimeout(toast.t);toast.t=setTimeout(function(){S.toast=null;renderOverlay();},2600);}
+
+function renderCtl(r){
+  if(S.embed){ctl.innerHTML='';return;}
+  function sel(label,key,opts){return '<label>'+label+'<select data-ctl="'+key+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(S[key]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>';}
+  function seg(label,key){return '<label>'+label+'<span class="seg"><button data-ctl-t="'+key+'" data-v="0" class="'+(!S[key]?'on':'')+'">Off</button><button data-ctl-t="'+key+'" data-v="1" class="'+(S[key]?'on':'')+'">On</button></span></label>';}
+  var tm=S.vision==='tomorrow';
+  var JUMP=[['landing','Landing'],['home/overview','Business home'],['home/team','Team & people'],['home/business-info','Business info'],['home/contact','Contact info'],['profile','Your profile'],['entity-match/1','Entity matching'],['invite-hr/1','Invite a team'],['preview/1','Invite preview']];
+  var cur=(location.hash||'#/landing').slice(2);
+  ctl.innerHTML='<div class="ctl__head"><div><div class="ctl__eyebrow">Prototype</div><div class="ctl__title">Unified Business Profile</div></div><button class="ctl__hide" data-act="ctl-hide" aria-label="Hide controls">'+ic('panel',14)+'</button></div>'+
+    '<div class="ctl__card"><b>Prototype controls</b><p>Switch '+(tm?'':'roles and ')+'scenarios to see how the prototype adapts.</p>'+
+    (tm?'':sel('Viewing as','role',[['owner','Owner — Jessica Bowman'],['manager','Account Manager — Olivia'],['user','Authorized User — Guangyu']]))+
+    sel('Vision','vision',[['midterm','Midterm'],['tomorrow','Tomorrow']])+
+    sel('Line of business','lob',[['sbc','Card only'],['both','Bank + Card']])+
+    (tm?sel('Show where it came from','source',[[false,'Off'],[true,'On']]).replace(/value="false"/,'value="0"').replace(/value="true"/,'value="1"'):
+      sel('KYC check','kyc',[['auto','Auto-approve'],['document','Needs document']])+seg('Entity matching','entity')+seg('Story mode','story'))+
+    (tm?seg('Story mode','story'):'')+'</div>'+
+    '<div class="ctl__jump"><div class="ctl__eyebrow">Jump to</div>'+JUMP.map(function(j){return '<button data-go="'+j[0]+'" class="'+(cur.indexOf(j[0])===0?'on':'')+'">'+j[1]+'</button>';}).join('')+'</div>';
+  if(S.ctlOpen) ctl.classList.add('is-open');
+}
+
+/* ───────────────────────── actions ───────────────────────── */
+function approveAt(i,role){var p=S.pending.splice(i,1)[0];if(!p)return;S.team.unshift([p.n,role||(p.r.indexOf('·')>-1?'Employee':p.r),p.d,'Active','—']);S.newRows[p.n]=1;}
+function readBinds(){document.querySelectorAll('[data-bind]').forEach(function(el){var k=el.dataset.bind.split('.');if(k[0]==='x')return;S[k[0]][k[1]]=el.value;});}
+var A = {
+  'ctl-hide':function(){ctl.classList.add('is-hidden');ctl.classList.remove('is-open');S.ctlOpen=false;},
+  'ctl-show':function(){ctl.classList.remove('is-hidden');ctl.classList.add('is-open');S.ctlOpen=true;},
+  collapse:function(){S.collapsed=!S.collapsed;render();},
+  switcher:function(){S.switcher=!S.switcher;S.inviteMenu=false;render();},
+  space:function(d){S.switcher=false;if(d.id==='bds')go('home/overview');else if(d.id==='personal')go('landing');else go('space/'+d.id);},
+  me:function(){S.meMenu=!S.meMenu;render();},
+  'view-biz':function(){if(S.entity&&!S.matched)go('entity-match/1');else go('home/overview');},
+  'nudge-ok':function(){S.nudgeDone=true;render();toast('Thanks. Your details are confirmed for another year.');},
+  acctmode:function(d){S.acctMode=d.v;render();}, range:function(d){S.spendRange=d.v;render();},
+  'invite-menu':function(){S.inviteMenu=!S.inviteMenu;render();},
+  approve:function(d){var n=S.pending[+d.i].n;approveAt(+d.i);render();toast(n+' approved');},
+  'approve-all':function(){var c=S.pending.length;while(S.pending.length)approveAt(0);render();toast(c+' new hires approved');},
+  'review-hire':function(){openModal('review-hire');},
+  open:function(d){openModal(d.m,d.i!=null?+d.i:undefined,d.x!=null?+d.x:undefined);},
+  ein:function(){S.biz.showEin=!S.biz.showEin;render();},
+  mailtab:function(d){S.mailTab=d.v;render();}, tmtab:function(d){S.tmTab=d.v;if(d.v==='contact')go('home/contact');else go('home/business-info');},
+  'remove-loc':function(d){var i=+d.i,l=S.locations.splice(i,1)[0],moved=0;S.routing.forEach(function(r){r.rows.forEach(function(x){if(x.loc===i){x.loc=0;moved++;}else if(x.loc>i)x.loc--;});});render();toast(l.name+' removed'+(moved?' · mail moved to '+S.locations[0].name:''));},
+  addr:function(d){S.addrChoice=+d.i;}, 'use-addr':function(){S.addrResolved=true;render();toast('Address updated on all accounts');},
+  'inv-role':function(d){S.inv.role=d.v;readBinds();render();}, 'inv-card':function(){S.inv.card=!S.inv.card;},
+  'send-invite':function(){readBinds();var v=S.inv,n=((v.first||'Jordan')+' '+(v.last||'Rivera')).trim();S.team.unshift([n,v.role,v.dept||'—','Invited','—']);S.newRows[n]=1;S.inv={first:'',last:'',email:'',title:'',dept:'',role:'Employee',card:true};go('home/team');toast('Invite sent to '+n);},
+  hr:function(d){S.hr=d.v;render();}, 'hr-pick':function(d){S.hrPeople[+d.i].on=!S.hrPeople[+d.i].on;},
+  'send-hr':function(){var c=0;S.hrPeople.forEach(function(p){if(p.on){c++;S.team.unshift([p.n,p.role,p.d,'Invited','—']);S.newRows[p.n]=1;}});go('home/team');toast(c+' invites sent');},
+  agree:function(d){S.preview[d.k]=!S.preview[d.k];readBinds();render();},
+  'm-sel':function(d){S.match.sel[+d.i]=!S.match.sel[+d.i];render();}, 'm-pick':function(d){S.match[d.k]=+d.i;render();},
+  'match-done':function(){S.matched=true;S.biz.legalName=['Bowman Design Studio LLC','Bowman Design LLC'][S.match.name];go('entity-match/3');},
+  'm-check':function(){var m=S.modal;m.checked=!m.checked;m.vals[0]=m.checked?m.check.value:m.fields[0].value;renderOverlay();},
+  'm-save':function(){var m=S.modal;readModal();var risky=m.risk&&m.risk(m.vals)&&S.kyc==='document';if(risky){m.stage='confirm';}else{m.apply(m.vals,false);m.stage='done';render();}renderOverlay();},
+  'm-back':function(){S.modal.stage='edit';renderOverlay();}, 'm-file':function(){S.modal.file=true;renderOverlay();}, 'm-unfile':function(){S.modal.file=false;renderOverlay();},
+  'm-submit':function(){var m=S.modal;m.apply(m.vals,true);S.modal=null;render();toast('Submitted for review');},
+  'm-close':function(){S.modal=null;renderOverlay();}, 'm-scrim':function(d,e){if(e.target.classList.contains('scrim')){S.modal=null;renderOverlay();}},
+  'naics-pick':function(d){S.modal.vals[0]=d.v;renderOverlay();}
+};
+function readModal(){if(!S.modal)return;document.querySelectorAll('[data-mv]').forEach(function(el){if(!el.disabled)S.modal.vals[+el.dataset.mv]=el.value;});}
+
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]'); if(g&&!g.disabled){e.preventDefault();readBinds();S.switcher=false;S.inviteMenu=false;S.meMenu=false;S.modal=null;go(g.dataset.go);return;}
+  var t=e.target.closest('[data-ctl-t]'); if(t){S[t.dataset.ctlT]=t.dataset.v==='1';render();return;}
+  var a=e.target.closest('[data-act]'); if(a&&!a.disabled&&A[a.dataset.act]){ if(a.dataset.act==='m-scrim'&&e.target!==a) return; if(a.tagName!=='INPUT')e.preventDefault(); A[a.dataset.act](a.dataset,e); return;}
+  if(S.switcher||S.inviteMenu||S.meMenu){ if(!e.target.closest('.sw,.menu')){S.switcher=false;S.inviteMenu=false;S.meMenu=false;render();} }
+});
+document.addEventListener('change',function(e){
+  var c=e.target.closest('[data-ctl]'); if(c){var k=c.dataset.ctl,v=c.value; S[k]=(k==='source')?v==='1':v; if(k==='vision'&&v==='tomorrow')S.role='owner'; if(k==='vision'&&v==='tomorrow'&&!/business-info|contact/.test(location.hash)){go('home/business-info');return;} render(); return;}
+  var h=e.target.closest('[data-hrrole]'); if(h){S.hrPeople[+h.dataset.hrrole].role=h.value;}
+});
+document.addEventListener('input',function(e){
+  if(e.target.dataset.input==='team-q'){S.teamQuery=e.target.value;var pos=e.target.selectionStart;render();var el=document.querySelector('[data-input="team-q"]');el.focus();el.setSelectionRange(pos,pos);}
+  if(e.target.hasAttribute('data-naics')){S.modal.vals[0]=e.target.value;var o=document.getElementById('naics-opts');if(o)o.innerHTML=naicsOpts(e.target.value);}
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(S.modal){S.modal=null;renderOverlay();} else if(S.switcher||S.inviteMenu||S.meMenu){S.switcher=S.inviteMenu=S.meMenu=false;render();} } });
+window.addEventListener('hashchange',function(){S.switcher=S.inviteMenu=S.meMenu=false;window.scrollTo(0,0);render();});
+
+if(S.embed) document.body.classList.add('embed');
+if(window.matchMedia('(max-width:900px)').matches) ctl.classList.remove('is-open');
+render();
+if(q.get('modal')){ var mm=q.get('modal'); try{openModal(mm,/phone|email|location|route/.test(mm)&&mm.indexOf('add')<0?0:undefined,0);}catch(err){} var st=q.get('step'); if(st&&S.modal){ if(st==='confirm'){S.modal.stage='confirm';} if(st==='done'){S.modal.stage='done';} renderOverlay(); } }
+})();
+</script>
+</body>
+</html>

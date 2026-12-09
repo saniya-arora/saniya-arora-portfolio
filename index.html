@@ -474,23 +474,25 @@
     .work-bento {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: 260px 260px 330px;
+      grid-template-rows: 260px 260px 330px 330px;
       gap: 18px;
       grid-template-areas:
         "l l p"
         "l l p"
-        "w j j";
+        "b b w"
+        "j j j";
     }
     .b-locksmith { grid-area: l; }
     .b-wave      { grid-area: w; }
     .b-pantry    { grid-area: p; }
     .b-jd        { grid-area: j; }
+    .b-bp        { grid-area: b; }
     @media (max-width: 900px) {
       .work-bento {
         grid-template-columns: 1fr;
         grid-template-rows: none;
         grid-auto-rows: 300px;
-        grid-template-areas: "l" "p" "w" "j";
+        grid-template-areas: "l" "b" "p" "w" "j";
       }
       .b-locksmith { min-height: 380px; }
       .b-pantry    { min-height: 460px; }
@@ -1870,6 +1872,27 @@
             <span class="bento-type">Pantry &middot; App Store</span>
             <h3 class="bento-title">Pantry</h3>
             <p class="bento-desc">Onboarding an AI dietitian people actually finish.</p>
+          </div>
+        </a>
+
+        <a class="bento-card b-bp" href="business-profile-v3.html">
+          <div class="bento-chrome">
+            <div class="bento-chrome-left">
+              <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="bento-path">/case-studies/business-profile</span>
+            </div>
+            <span class="bento-view">View <span class="arrow">&rarr;</span></span>
+          </div>
+          <div class="bento-canvas bento-canvas--shots bento-canvas--flush">
+            <!-- Business Profile · rebuilt prototype, stand-in brand -->
+            <div class="shots shots--window">
+              <img src="images/business-profile/switcher.jpg" alt="Business home for Bowman Design Studio with the Space switcher open: personal, household and nested business Spaces in one menu" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="bento-meta">
+            <span class="bento-type">Capital One &middot; Service design</span>
+            <h3 class="bento-title">Unified Business Profile</h3>
+            <p class="bento-desc">One person, every business. Funded for H1 2027.</p>
           </div>
         </a>
 
