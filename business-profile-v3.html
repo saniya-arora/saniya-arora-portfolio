@@ -11,7 +11,7 @@
       var bd=new URLSearchParams(location.search).get('body');try{bd=bd||localStorage.getItem('bp3-body');}catch(e){}
       document.documentElement.setAttribute('data-body',/^(20)$/.test(bd||'')?bd:'20');if(/^2[0-4]$/.test(document.documentElement.getAttribute('data-body')))document.documentElement.setAttribute('data-acts','');
       document.documentElement.setAttribute('data-hero',/^[o]$/.test(v||'')?v:'o');
-      var open=true;try{open=localStorage.getItem('bp-ctl')!=='0';}catch(e){}
+      var open=false; /* template controls hidden on the published page */
       if(open&&matchMedia('(min-width:1100px)').matches)document.documentElement.classList.add('ctl-open');})();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -3524,6 +3524,7 @@
 
 
 
+  <style>/* PUBLISHED: template controls hidden */ .tctl, .tctl-fab { display: none !important; } html.ctl-open body { padding-left: 0 !important; }</style>
   <!-- V2 · TEMPLATE CONTROLS -->
   <aside class="tctl" id="tctl" aria-label="Template controls">
     <div class="tctl__head">
