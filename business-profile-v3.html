@@ -2947,6 +2947,11 @@
     .cv2__w { position: relative; height: 240vh; margin-bottom: -100vh; scroll-margin-top: 64px; }
     .cv2__w:last-child { height: 120vh; margin-bottom: 0; }
     .cv2__sheet { position: sticky; top: 64px; height: calc(100vh - 64px); display: flex; align-items: center; background: var(--bg); border-top: 1px solid var(--border); box-shadow: 0 -30px 60px -24px rgba(0,0,0,.55); transform-origin: center top; }
+    /* CV2 FULL-BLEED: sheets span the viewport so no edge/shadow shows in the side margins */
+    @media (min-width: 901px) {
+      .cv2__sheet { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
+    }
+    [data-theme="light"] .cv2__sheet { box-shadow: 0 -24px 48px -28px rgba(15,23,42,.18); }
     .cv2__in { width: 100%; display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.5fr); gap: 40px; align-items: center; }
     .cv2__num { font-size: clamp(80px, 9vw, 140px); font-weight: 900; line-height: .82; letter-spacing: -.06em; color: var(--accent); }
     .cv2__side b { display: block; margin-top: 14px; font-size: 20px; letter-spacing: -.015em; color: var(--text); }
