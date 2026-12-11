@@ -1,0 +1,1299 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scratch — How I Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #09090b; --surface: #111113; --surface2: #18181b; --border: #27272a; --border2: #3f3f46;
+    --text: #fafafa; --text2: #a1a1aa; --text3: #71717a; --accent: #4ade80; --accent-rgb: 74,222,128; --accent-dim: rgba(74,222,128,.1);
+    --me: #60a5fa; --me-rgb: 96,165,250; --ai: #c084fc; --ai-rgb: 192,132,252;
+    --sticky1: #fde68a; --sticky2: #fbcfe8; --sticky3: #bfdbfe;
+    --sans: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --max: 1060px; --pad: clamp(16px, 3vw, 32px); --r: 10px; --r-lg: 14px; --ease: cubic-bezier(.2,.7,.1,1);
+  }
+  [data-theme="light"] {
+    --bg: #fafafa; --surface: #fff; --surface2: #f4f4f5; --border: #e4e4e7; --border2: #d4d4d8;
+    --text: #09090b; --text2: #52525b; --text3: #a1a1aa; --accent: #16a34a; --accent-rgb: 22,163,74; --accent-dim: rgba(22,163,74,.08);
+    --me: #2563eb; --me-rgb: 37,99,235; --ai: #7c3aed; --ai-rgb: 124,58,237;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body { font-family: var(--sans); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+
+  /* switcher */
+  .switcher { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 2px; padding: 4px; background: rgba(20,20,22,.88); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; font: 500 12px var(--mono); max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; }
+  .switcher a, .switcher button { color: rgba(255,255,255,.6); text-decoration: none; padding: 6px 11px; border-radius: 999px; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+  .switcher a:hover, .switcher button:hover { color: #fff; }
+  .switcher .sep { width: 1px; height: 16px; background: rgba(255,255,255,.15); margin: 0 4px; flex: none; }
+
+  /* section shell */
+  .idea { padding: 110px 0 90px; border-bottom: 1px dashed var(--border); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  .tag { display: inline-flex; gap: 8px; align-items: center; font: 500 11px var(--mono); color: var(--text3); margin-bottom: 28px; padding: 4px 10px; border: 1px dashed var(--border2); border-radius: 6px; }
+  .tag b { color: var(--accent); font-weight: 600; }
+  .eyebrow { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-bottom: 10px; }
+  .lede { color: var(--text2); font-size: 16px; line-height: 1.6; max-width: 60ch; margin-bottom: 40px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .mono { font-family: var(--mono); }
+  .me { color: var(--me); } .ai { color: var(--ai); } .acc { color: var(--accent); }
+
+  /* shared mini mocks */
+  .m-canvas { position: relative; height: 170px; border-radius: 8px; background: var(--surface2) radial-gradient(circle, var(--border2) 1px, transparent 1.2px) 0 0 / 14px 14px; overflow: hidden; }
+  .m-canvas .st { position: absolute; width: 74px; padding: 7px 8px; font: 500 10px/1.3 var(--sans); color: #1c1917; border-radius: 3px; box-shadow: 0 3px 8px -4px rgba(0,0,0,.4); }
+  .m-canvas .fl { position: absolute; display: flex; align-items: center; gap: 6px; font: 500 9.5px var(--mono); color: var(--text2); }
+  .m-canvas .fl span { padding: 5px 7px; border: 1px solid var(--border2); border-radius: 5px; background: var(--surface); }
+  .m-canvas .fl i { width: 14px; height: 1px; background: var(--text3); }
+  .m-code { font: 11.5px/1.75 var(--mono); color: var(--text2); background: var(--surface2); border-radius: 8px; padding: 12px 14px; white-space: pre; overflow: hidden; }
+  .m-code .h { color: var(--accent); } .m-code .k { color: var(--text3); }
+  .m-agents { display: grid; gap: 6px; }
+  .m-agents div { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 7px; background: var(--surface2); font-size: 12.5px; }
+  .m-agents i { width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--ai-rgb), .9); flex: none; }
+  .m-agents small { margin-left: auto; font: 10.5px var(--mono); color: var(--text3); }
+  .m-agents .on small { color: var(--ai); }
+  .m-agents .done i { background: var(--accent); }
+  .m-agents .done small { color: var(--accent); }
+  .m-screen { border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); overflow: hidden; }
+  .m-screen .bar { height: 18px; border-bottom: 1px solid var(--border); display: flex; gap: 4px; align-items: center; padding: 0 7px; }
+  .m-screen .bar i { width: 5px; height: 5px; border-radius: 50%; background: var(--border2); }
+  .m-screen .bd { padding: 12px; display: grid; gap: 7px; }
+  .m-screen .ln { height: 7px; border-radius: 3px; background: var(--border2); }
+  .m-screen .ln.t { height: 11px; width: 55%; background: var(--text3); opacity: .7; }
+  .m-screen .row { display: flex; gap: 6px; align-items: center; }
+  .m-screen .av { width: 18px; height: 18px; border-radius: 50%; background: var(--border2); flex: none; }
+  .m-screen .pill { margin-left: auto; font: 9px var(--mono); padding: 2px 6px; border-radius: 99px; background: var(--accent-dim); color: var(--accent); }
+  .m-screen .btn { height: 18px; width: 70px; border-radius: 4px; background: var(--text); opacity: .85; margin-top: 3px; }
+
+  /* ───────── A1 · numbered, plain-English columns + review row ───────── */
+  .a1-grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; }
+  .a1-col { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .a1-n { font: 600 12px var(--mono); color: var(--accent); }
+  .a1-col h3 { font-size: 18px; letter-spacing: -.015em; }
+  .a1-col p { font-size: 14px; color: var(--text2); line-height: 1.55; min-height: 3.1em; }
+  .a1-col .who { font: 11px var(--mono); color: var(--text3); margin-top: auto; padding-top: 4px; }
+  .a1-arrow { display: grid; place-items: center; width: 34px; color: var(--text3); font-size: 18px; }
+  .a1-review { margin-top: 14px; padding: 20px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; border-color: rgba(var(--accent-rgb), .35); background: linear-gradient(90deg, var(--accent-dim), transparent 70%), var(--surface); }
+  .a1-review h3 { font-size: 18px; margin-bottom: 4px; }
+  .a1-review p { font-size: 14px; color: var(--text2); }
+  .a1-checks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .a1-checks span { font: 11px var(--mono); padding: 5px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); }
+  .a1-checks span::before { content: '✓ '; color: var(--accent); }
+
+  /* ───────── A3 · artifacts joined by a pipeline with human checkpoints ───────── */
+  .a3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  .a3-node { position: relative; padding: 0 10px; }
+  .a3-node .card { padding: 14px; height: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .a3-node h4 { font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+  .a3-node h4 small { font: 10.5px var(--mono); color: var(--text3); font-weight: 400; }
+  .a3-node p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .a3-track { position: relative; height: 56px; margin: 0 10px 18px; }
+  .a3-track .line { position: absolute; left: 12.5%; right: 12.5%; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, var(--border2) 0 6px, transparent 6px 11px); }
+  .a3-track .pkt { position: absolute; top: calc(50% - 4px); left: 12.5%; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim); animation: a3run 6s var(--ease) infinite; }
+  @keyframes a3run { 0% { left: 12.5%; } 28%, 33% { left: 37.5%; } 61%, 66% { left: 62.5%; } 94%, 100% { left: calc(87.5% - 8px); } }
+  .a3-track .dot { position: absolute; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--surface); border: 1px solid var(--border2); display: grid; place-items: center; font: 600 10px var(--mono); color: var(--text3); }
+  .a3-track .gate { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border-radius: 99px; background: var(--surface); border: 1px solid rgba(var(--me-rgb), .45); font: 500 11px var(--sans); color: var(--text); white-space: nowrap; z-index: 1; }
+  .a3-track .gate i { width: 18px; height: 18px; border-radius: 50%; background: var(--me); color: #fff; font: 600 9px/18px var(--sans); text-align: center; font-style: normal; }
+  .a3-legend { margin-top: 22px; display: flex; gap: 20px; font-size: 13px; color: var(--text2); flex-wrap: wrap; }
+  .a3-legend span { display: flex; align-items: center; gap: 8px; }
+  .a3-legend i { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ───────── B3 · follow one idea, click through ───────── */
+  .b3 { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .b3-copy { padding: 34px; display: flex; flex-direction: column; }
+  .b3-copy .n { font: 600 12px var(--mono); color: var(--accent); margin-bottom: 12px; }
+  .b3-copy h3 { font-size: 24px; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 10px; }
+  .b3-copy p { color: var(--text2); line-height: 1.6; font-size: 15px; }
+  .b3-copy .who { margin-top: 14px; display: inline-flex; align-items: center; gap: 7px; font: 11px var(--mono); padding: 4px 9px 4px 5px; border-radius: 99px; background: var(--surface2); align-self: flex-start; }
+  .b3-copy .who i { width: 16px; height: 16px; border-radius: 50%; font: 600 8px/16px var(--sans); color: #fff; text-align: center; font-style: normal; }
+  .b3-nav { margin-top: auto; padding-top: 28px; display: flex; align-items: center; gap: 14px; }
+  .b3-dots { display: flex; gap: 6px; }
+  .b3-dots button { width: 8px; height: 8px; border-radius: 99px; border: 0; background: var(--border2); cursor: pointer; transition: width .3s var(--ease), background .3s; }
+  .b3-dots button.on { width: 22px; background: var(--accent); }
+  .b3-next { margin-left: auto; font: 600 13px var(--sans); padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); cursor: pointer; }
+  .b3-next:hover { border-color: var(--accent); }
+  .b3-stage { position: relative; min-height: 380px; border-left: 1px solid var(--border); background: var(--surface2) radial-gradient(circle, var(--border) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+  .b3-stage > div { position: absolute; inset: 34px; display: grid; place-items: center; opacity: 0; transform: scale(.97); transition: opacity .4s var(--ease), transform .5s var(--ease); }
+  .b3-stage > div.on { opacity: 1; transform: none; }
+  .b3-stage > div > * { width: min(360px, 100%); }
+  .b3-sticky { width: 220px !important; aspect-ratio: 1; padding: 22px; background: var(--sticky1); color: #1c1917; font: 600 19px/1.35 var(--sans); transform: rotate(-2deg); box-shadow: 0 20px 40px -18px rgba(0,0,0,.6); border-radius: 3px; }
+  .b3-sticky small { display: block; margin-top: 14px; font: 500 12px var(--mono); opacity: .6; }
+  .b3-vars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .b3-vars .m-screen { position: relative; }
+  .b3-vars .m-screen.pick { outline: 2px solid var(--me); outline-offset: 3px; }
+  .b3-vars .m-screen.pick::after { content: 'Saniya picked'; position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); font: 500 10px var(--sans); color: #fff; background: var(--me); padding: 3px 7px; border-radius: 5px; white-space: nowrap; }
+  .b3-vars .m-screen.x { opacity: .45; }
+  .b3-ship { position: relative; }
+  .b3-ship .badge { position: absolute; top: -12px; right: -10px; font: 600 11px var(--mono); background: var(--accent); color: #052e12; padding: 5px 10px; border-radius: 99px; transform: rotate(4deg); box-shadow: 0 8px 20px -8px rgba(var(--accent-rgb), .7); }
+
+  /* ───────── B5 · the loop ───────── */
+  .b5 { display: grid; grid-template-columns: 420px 1fr; gap: 48px; align-items: center; }
+  .b5-ring { position: relative; aspect-ratio: 1; width: 100%; max-width: 420px; }
+  .b5-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .b5-ring .orbit { fill: none; stroke: var(--border2); stroke-width: .35; stroke-dasharray: 1 1.6; }
+  .b5-spin { position: absolute; inset: 0; animation: b5spin 12s linear infinite; }
+  .b5-spin i { position: absolute; left: 50%; top: 12%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--accent-dim), 0 0 18px rgba(var(--accent-rgb), .6); }
+  @keyframes b5spin { to { transform: rotate(360deg); } }
+  .b5-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); border: 1px solid rgba(var(--me-rgb), .4); display: grid; place-content: center; text-align: center; gap: 4px; box-shadow: 0 0 0 10px rgba(var(--me-rgb), .05); }
+  .b5-core b { font-size: 15px; } .b5-core small { font: 10.5px var(--mono); color: var(--text3); }
+  .b5-node { position: absolute; transform: translate(-50%, -50%); padding: 9px 14px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font: 600 13px var(--sans); cursor: pointer; white-space: nowrap; transition: border-color .2s, background .2s, transform .2s; }
+  .b5-node small { font: 10.5px var(--mono); color: var(--text3); margin-right: 6px; font-weight: 400; }
+  .b5-node.on, .b5-node:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .b5-node.on { transform: translate(-50%, -50%) scale(1.06); }
+  .b5-copy h3 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 10px; }
+  .b5-copy p { color: var(--text2); line-height: 1.65; font-size: 15.5px; min-height: 5em; }
+  .b5-copy .who { margin-top: 16px; font: 11px var(--mono); color: var(--text3); }
+  .b5-copy .hint { margin-top: 26px; font: 11px var(--mono); color: var(--text3); }
+
+  /* ═════════ C — shared: your current How I Work motion ═════════ */
+  .rv { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; transition-delay: var(--d, 0ms); }
+  .in .rv, .rv.in { opacity: 1; transform: none; }
+  .ag { display: flex; flex-direction: column; gap: 4px; }
+  .ag > div { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); font-size: 12.5px; transition: border-color .3s, opacity .4s ease, transform .4s ease; }
+  .ag > div > i { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); flex: none; transition: background .3s, box-shadow .3s; }
+  .ag > div > small { margin-left: auto; font: 10.5px var(--mono); color: var(--text3); }
+  .ag > div.thinking { border-color: var(--border2); }
+  .ag > div.thinking > i { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); animation: cthink 1.2s ease-in-out infinite; }
+  .ag > div.done > i { background: var(--accent); }
+  .ag > div.thinking > small, .ag > div.done > small { color: var(--accent); }
+  @keyframes cthink { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .6; } }
+  .typed .ln { opacity: 0; transition: opacity .25s; }
+  .typed .ln.on { opacity: 1; }
+  .av { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 600 8.5px var(--sans); color: #fff; font-style: normal; flex: none; }
+  .av.s { background: var(--me); } .av.a { background: var(--ai); }
+
+  /* C1 · A1, alive */
+  .c1-grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; }
+  .c1-col { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .c1-col.cur { border-color: rgba(var(--accent-rgb), .45); }
+  .c1-col h3 { font-size: 18px; letter-spacing: -.015em; }
+  .c1-col p { font-size: 14px; color: var(--text2); line-height: 1.55; min-height: 3.1em; }
+  .c1-col .who { font: 11px var(--mono); color: var(--text3); margin-top: auto; display: flex; gap: 6px; align-items: center; }
+  .c1-n { font: 600 12px var(--mono); color: var(--accent); }
+  .c1-arrow { display: grid; place-items: center; width: 34px; color: var(--text3); }
+  .c1-arrow i { display: block; width: 14px; height: 1px; background: currentColor; position: relative; }
+  .c1-arrow i::after { content: ''; position: absolute; right: 0; top: -3px; border: 3.5px solid transparent; border-left: 5px solid currentColor; border-right: 0; }
+  .c1-arrow.lit { color: var(--accent); }
+  .c1-canvas .st { opacity: 0; transform: translateY(-10px) rotate(var(--r)); transition: opacity .35s, transform .45s var(--ease); }
+  .c1-canvas .st.on { opacity: 1; transform: rotate(var(--r)); }
+  .c1-review { margin-top: 14px; padding: 20px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; transition: border-color .4s, background .4s; }
+  .c1-review.cur { border-color: rgba(var(--accent-rgb), .45); background: linear-gradient(90deg, var(--accent-dim), transparent 70%), var(--surface); }
+  .c1-review h3 { font-size: 18px; margin-bottom: 4px; }
+  .c1-review p { font-size: 14px; color: var(--text2); }
+  .c1-review .state { font: 11px var(--mono); color: var(--text3); }
+  .c1-checks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .c1-checks span { font: 11px var(--mono); padding: 5px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text3); transition: color .3s, border-color .3s; }
+  .c1-checks span::before { content: '○ '; }
+  .c1-checks span.on { color: var(--text); border-color: rgba(var(--accent-rgb), .4); }
+  .c1-checks span.on::before { content: '✓ '; color: var(--accent); }
+
+  /* C2 · A3, the packet drives everything */
+  .c2-track { position: relative; height: 56px; margin: 0 10px 18px; }
+  .c2-track .line { position: absolute; left: 12.5%; right: 12.5%; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, var(--border2) 0 6px, transparent 6px 11px); }
+  .c2-track .fill { position: absolute; left: 12.5%; top: 50%; height: 2px; width: 0; background: var(--accent); transition: width 1.1s var(--ease); }
+  .c2-track .pkt { position: absolute; top: calc(50% - 5px); left: calc(12.5% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim), 0 0 14px rgba(var(--accent-rgb), .6); transition: left 1.1s var(--ease); z-index: 2; }
+  .c2-track .dot { position: absolute; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--surface); border: 1px solid var(--border2); display: grid; place-items: center; font: 600 10px var(--mono); color: var(--text3); transition: border-color .3s, color .3s; }
+  .c2-track .dot.on { border-color: var(--accent); color: var(--accent); }
+  .c2-track .gate { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font: 500 11px var(--sans); color: var(--text3); white-space: nowrap; z-index: 3; transition: border-color .3s, color .3s; }
+  .c2-track .gate .av { background: var(--border2); transition: background .3s; }
+  .c2-track .gate.ok { border-color: rgba(var(--me-rgb), .5); color: var(--text); }
+  .c2-track .gate.ok .av { background: var(--me); }
+  .c2 { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .c2-node { padding: 0 10px; }
+  .c2-node .card { padding: 14px; height: 100%; display: flex; flex-direction: column; gap: 12px; transition: border-color .4s, opacity .4s; opacity: .45; }
+  .c2-node.cur .card { border-color: rgba(var(--accent-rgb), .45); opacity: 1; }
+  .c2-node.past .card { opacity: 1; }
+  .c2-node h4 { font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+  .c2-node h4 small { font: 10.5px var(--mono); color: var(--text3); font-weight: 400; }
+  .c2-node p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .c2-stamp { position: absolute; right: 8px; top: 8px; font: 600 10px var(--mono); background: var(--accent); color: #052e12; padding: 3px 8px; border-radius: 99px; transform: scale(.6) rotate(6deg); opacity: 0; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+  .c2-stamp.on { transform: rotate(6deg); opacity: 1; }
+
+  /* C3 · B3 as scrollytelling */
+  .c3 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .c3-stage { position: sticky; top: 120px; height: 420px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface2) radial-gradient(circle, var(--border) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+  .c3-stage > div { position: absolute; inset: 30px; display: grid; place-items: center; opacity: 0; transform: scale(.97); transition: opacity .45s var(--ease), transform .55s var(--ease); }
+  .c3-stage > div.on { opacity: 1; transform: none; }
+  .c3-stage > div > * { width: min(340px, 100%); }
+  .c3-prog { position: absolute; left: 18px; top: 18px; display: flex; gap: 5px; z-index: 2; }
+  .c3-prog i { width: 18px; height: 3px; border-radius: 3px; background: var(--border2); transition: background .3s; }
+  .c3-prog i.on { background: var(--accent); }
+  .c3-steps { display: flex; flex-direction: column; }
+  .c3-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; opacity: .3; transition: opacity .4s; }
+  .c3-step.on { opacity: 1; }
+  .c3-step .n { font: 600 12px var(--mono); color: var(--accent); margin-bottom: 12px; }
+  .c3-step h3 { font-size: 26px; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 10px; }
+  .c3-step p { color: var(--text2); line-height: 1.65; font-size: 15.5px; max-width: 42ch; }
+  .c3-step .who { margin-top: 14px; display: flex; align-items: center; gap: 7px; font: 11px var(--mono); color: var(--text3); }
+  .c3-build { display: grid; gap: 14px; }
+  .c3-build .vars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .c3-build .vars .m-screen { opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .4s var(--ease); position: relative; }
+  .c3-build .vars .m-screen.on { opacity: 1; transform: none; }
+  .c3-build .vars .m-screen.pick { outline: 2px solid var(--me); outline-offset: 3px; }
+  .c3-build .vars .m-screen.x { opacity: .35; }
+
+  /* C4 · B5 with the artifact in the middle */
+  .c4 { display: grid; grid-template-columns: 460px 1fr; gap: 48px; align-items: center; }
+  .c4-ring { position: relative; aspect-ratio: 1; width: 100%; max-width: 460px; }
+  .c4-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .c4-ring .orbit { fill: none; stroke: var(--border2); stroke-width: .35; stroke-dasharray: 1 1.6; }
+  .c4-ring .arc { fill: none; stroke: var(--accent); stroke-width: .6; stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease); }
+  .c4-spin { position: absolute; inset: 0; transition: transform 1s var(--ease); }
+  .c4-spin i { position: absolute; left: 50%; top: 9%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--accent-dim), 0 0 18px rgba(var(--accent-rgb), .6); }
+  .c4-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+  .c4-core > div { position: absolute; inset: 0; display: grid; place-items: center; padding: 18%; opacity: 0; transform: scale(.94); transition: opacity .4s, transform .5s var(--ease); }
+  .c4-core > div.on { opacity: 1; transform: none; }
+  .c4-core .ag > div { padding: 5px 8px; font-size: 11px; }
+  .c4-core .m-code { font-size: 10px; padding: 9px 10px; }
+  .c4-sticky { width: 112px; aspect-ratio: 1; padding: 12px; background: var(--sticky1); color: #1c1917; font: 600 12px/1.35 var(--sans); transform: rotate(-3deg); border-radius: 2px; box-shadow: 0 10px 20px -10px rgba(0,0,0,.6); }
+  .c4-node { position: absolute; transform: translate(-50%, -50%); padding: 8px 13px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font: 600 13px var(--sans); white-space: nowrap; transition: border-color .3s, background .3s, transform .3s; display: flex; align-items: center; gap: 7px; }
+  .c4-node small { font: 10.5px var(--mono); color: var(--text3); font-weight: 400; }
+  .c4-node.on { border-color: var(--accent); background: var(--accent-dim); transform: translate(-50%, -50%) scale(1.06); }
+  .c4-copy h3 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 10px; }
+  .c4-copy p { color: var(--text2); line-height: 1.65; font-size: 15.5px; min-height: 5em; }
+  .c4-copy .who { margin-top: 16px; display: flex; gap: 7px; align-items: center; font: 11px var(--mono); color: var(--text3); }
+  .c4-copy .round { margin-top: 26px; font: 11px var(--mono); color: var(--text3); }
+  .c4-copy .round b { color: var(--accent); font-weight: 500; }
+
+  /* C5 · a live board */
+  .c5 { position: relative; padding: 14px; overflow: hidden; }
+  .c5-cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .c5-col { min-height: 330px; border-radius: 10px; background: var(--surface2); padding: 10px; }
+  .c5-col header { display: flex; justify-content: space-between; align-items: center; font: 500 11px var(--mono); color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+  .c5-col header b { font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .c5-col header span { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); }
+  .c5-col.ai header b::before, .c5-col.me header b::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .c5-col.me header b::before { background: var(--me); } .c5-col.ai header b::before { background: var(--ai); }
+  .c5-card { position: absolute; left: 0; top: 0; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 8px 20px -14px rgba(0,0,0,.6); transition: transform .7s var(--ease), border-color .3s, opacity .4s; }
+  .c5-card b { display: block; font-size: 13px; margin-bottom: 7px; }
+  .c5-card .st { display: flex; align-items: center; gap: 6px; font: 10.5px var(--mono); color: var(--text3); }
+  .c5-card .st i { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); }
+  .c5-card.think { border-color: var(--border2); }
+  .c5-card.think .st { color: var(--accent); }
+  .c5-card.think .st i { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); animation: cthink 1.2s ease-in-out infinite; }
+  .c5-card.rev { border-color: rgba(var(--me-rgb), .5); }
+  .c5-card.rev .st { color: var(--me); }
+  .c5-card.back .st { color: #f87171; }
+  .c5-card.ship { border-color: rgba(var(--accent-rgb), .45); }
+  .c5-card.ship .st { color: var(--accent); }
+  .c5-card.ship .st i { background: var(--accent); }
+  .c5-foot { margin-top: 14px; display: flex; gap: 20px; font-size: 13px; color: var(--text2); flex-wrap: wrap; }
+  .c5-foot span { display: flex; align-items: center; gap: 7px; }
+
+  /* ═════════ D — more takes on your 7-step cycle ═════════ */
+  .d-stage { position: relative; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface2) radial-gradient(circle, var(--border) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+  .d-copy .n { font: 500 11px var(--mono); color: var(--text3); margin-bottom: 8px; }
+  .d-copy .n b { color: var(--accent); font-weight: 500; }
+  .d-copy .who { display: inline-flex; gap: 7px; align-items: center; font: 11px var(--mono); color: var(--text3); margin-bottom: 14px; }
+  .d-copy h3 { font-size: 26px; letter-spacing: -.02em; line-height: 1.15; margin-bottom: 10px; }
+  .d-copy p { color: var(--text2); line-height: 1.65; font-size: 15.5px; min-height: 5.2em; max-width: 44ch; }
+  .av.t { background: #f59e0b; }
+  /* artifacts */
+  .x-stk { position: relative; height: 130px; width: 240px; }
+  .x-stk span { position: absolute; width: 96px; padding: 9px; font: 600 11.5px/1.3 var(--sans); color: #1c1917; border-radius: 2px; box-shadow: 0 8px 16px -8px rgba(0,0,0,.6); }
+  .x-tree { font: 12px/1.85 var(--mono); color: var(--text2); white-space: nowrap; }
+  .x-tree .dir { color: var(--text); } .x-tree .ai { color: var(--ai); }
+  .x-rev { position: relative; width: 240px; }
+  .x-rev .pin { position: absolute; right: -24px; top: 28px; display: flex; gap: 5px; align-items: center; font: 500 10.5px var(--sans); }
+  .x-rev .pin span { background: var(--surface); border: 1px solid var(--border); padding: 3px 7px; border-radius: 5px; white-space: nowrap; }
+  .x-rev .verdict { margin-top: 10px; text-align: center; font: 600 11px var(--mono); color: var(--text3); }
+  .x-rev .verdict.back { color: #f87171; } .x-rev .verdict.ok { color: var(--accent); }
+  .x-pr { width: 260px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 12px; display: grid; gap: 8px; font-size: 12px; }
+  .x-pr .top { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .x-pr .top em { font: 500 10px var(--mono); font-style: normal; color: var(--accent); background: var(--accent-dim); padding: 1px 7px; border-radius: 99px; margin-left: auto; }
+  .x-pr .cm { display: flex; gap: 7px; align-items: center; color: var(--text2); }
+  .x-pr .ck { font: 10.5px var(--mono); color: var(--accent); }
+  .x-ship { display: grid; gap: 10px; justify-items: center; }
+  .x-ship .merge { font: 600 12px var(--mono); padding: 7px 14px; border-radius: 99px; background: #8957e5; color: #fff; }
+  .x-ship .live { font: 600 14px var(--sans); color: var(--accent); }
+  .x-agwrap { width: 240px; }
+  .x-code { width: 250px; }
+
+  /* D1 · timeline with the review ⇄ build loop */
+  .d1-track { position: relative; height: 96px; margin: 0 6px 26px; }
+  .d1-track .base, .d1-track .fill { position: absolute; left: 0; right: 0; top: 58px; height: 2px; border-radius: 2px; }
+  .d1-track .base { background: var(--border); }
+  .d1-track .fill { right: auto; width: 0; background: var(--accent); transition: width .8s var(--ease); }
+  .d1-stop { position: absolute; top: 58px; transform: translate(-50%, -50%); display: grid; justify-items: center; }
+  .d1-stop i { width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border2); transition: all .3s; }
+  .d1-stop span { position: absolute; top: 18px; font: 500 12.5px var(--sans); color: var(--text3); white-space: nowrap; transition: color .3s; }
+  .d1-stop.past i { border-color: var(--accent); }
+  .d1-stop.past span { color: var(--text2); }
+  .d1-stop.on i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-dim), 0 0 16px rgba(var(--accent-rgb), .5); }
+  .d1-stop.on span { color: var(--text); font-weight: 600; }
+  .d1-loop { position: absolute; top: 0; height: 52px; overflow: visible; }
+  .d1-loop path { fill: none; stroke: var(--border2); stroke-width: 1.5; stroke-dasharray: 4 4; transition: stroke .3s; }
+  .d1-loop.on path { stroke: var(--me); animation: c6dash 1s linear infinite; stroke-dasharray: 4 4; }
+  .d1-loop text { font: 500 10px var(--mono); fill: var(--text3); }
+  .d1-loop.on text { fill: var(--me); }
+  .d1 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; }
+  .d1 .d-stage { height: 300px; }
+  .d-pane { position: absolute; inset: 20px; display: grid; place-items: center; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--ease), transform .5s var(--ease); }
+  .d-pane.on { opacity: 1; transform: none; }
+  .d1-again { margin-top: 18px; font: 11px var(--mono); color: var(--text3); }
+
+  /* D2 · a deck of artifacts */
+  .d2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .d2-deck { position: relative; height: 380px; }
+  .d2-card { position: absolute; left: 50%; top: 58%; width: min(380px, 92%); height: 250px; margin-left: calc(min(380px, 92%) / -2); margin-top: -125px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface); box-shadow: 0 24px 50px -30px rgba(0,0,0,.7); display: flex; flex-direction: column; transition: transform .6s var(--ease), opacity .5s, filter .5s; }
+  .d2-card header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font: 500 11px var(--mono); color: var(--text3); }
+  .d2-card header b { color: var(--text); font-weight: 600; }
+  .d2-card header .av { margin-left: auto; }
+  .d2-card > .d2-bd { flex: 1; display: grid; place-items: center; background: var(--surface2) radial-gradient(circle, var(--border) 1px, transparent 1.2px) 0 0 / 16px 16px; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  .d2-card header > * , .d2-card header { transition: opacity .3s; }
+  .d2-card.back header { color: transparent; }
+  .d2-card.back header > * { opacity: 0; }
+  .d2-dots { display: flex; gap: 6px; margin-top: 22px; }
+  .d2-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--border2); transition: width .3s var(--ease), background .3s; }
+  .d2-dots i.past { background: rgba(var(--accent-rgb), .45); }
+  .d2-dots i.on { width: 22px; background: var(--accent); }
+
+  /* D3 · the cycle as a git graph */
+  .d3 { overflow: hidden; }
+  .d3-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font: 12px var(--mono); color: var(--text2); }
+  .d3-bar b { color: var(--text); font-weight: 600; }
+  .d3-bar .br { padding: 2px 8px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); font-size: 11px; }
+  .d3-bar .st { margin-left: auto; color: var(--text3); }
+  .d3-bar .st.ok { color: var(--accent); }
+  .d3-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; height: 54px; padding-right: 16px; border-bottom: 1px solid var(--border); opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .4s var(--ease), background .3s; }
+  .d3-row:last-child { border-bottom: 0; }
+  .d3-row.on { opacity: 1; transform: none; }
+  .d3-row.head { background: var(--accent-dim); }
+  .d3-row svg { width: 64px; height: 54px; overflow: visible; }
+  .d3-row svg .m { stroke: var(--border2); stroke-width: 2; fill: none; }
+  .d3-row svg .f { stroke: var(--ai); stroke-width: 2; fill: none; }
+  .d3-row svg .dot { fill: var(--surface); stroke-width: 2; }
+  .d3-msg { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .d3-msg b { font: 500 13.5px var(--sans); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d3-msg b code { font: 12px var(--mono); color: var(--text2); }
+  .d3-msg span { display: flex; align-items: center; gap: 6px; font: 11px var(--mono); color: var(--text3); }
+  .d3-msg .av { width: 15px; height: 15px; font-size: 7px; }
+  .d3-tag { font: 500 10.5px var(--mono); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--text2); background: var(--surface); }
+  .d3-tag.back { color: #f87171; border-color: #ef444455; }
+  .d3-tag.ok { color: var(--accent); border-color: rgba(var(--accent-rgb), .4); }
+  .d3-legend { margin-top: 16px; display: flex; gap: 20px; font-size: 13px; color: var(--text2); flex-wrap: wrap; }
+  .d3-legend span { display: flex; align-items: center; gap: 7px; }
+
+  @media (max-width: 900px) {
+    .d1, .d2 { grid-template-columns: 1fr; } .d1-stop span { font-size: 10.5px; } .d1-loop text { display: none; }
+    .d3-row { grid-template-columns: 52px 1fr; } .d3-tag { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .c1-grid { grid-template-columns: 1fr; } .c1-arrow { width: auto; height: 28px; transform: rotate(90deg); }
+    .c1-review { grid-template-columns: 1fr; } .c1-checks { justify-content: flex-start; }
+    .c2 { grid-template-columns: 1fr 1fr; gap: 14px 0; } .c2-track { display: none; }
+    .c3 { grid-template-columns: 1fr; } .c3-stage { top: 70px; height: 300px; z-index: 2; } .c3-step { min-height: 50vh; }
+    .c4 { grid-template-columns: 1fr; } .c4-ring { margin: 0 auto; }
+    .c5 { overflow-x: auto; } .c5-cols { min-width: 760px; }
+  }
+
+  /* C6 · the real cycle: discovery → context repo → specs → build ⇄ review → GitHub → ship */
+  .c6 { display: grid; grid-template-columns: 540px 1fr; gap: 40px; align-items: center; }
+  .c6-ring { position: relative; aspect-ratio: 1; width: 100%; max-width: 480px; margin: 30px; }
+  .c6-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .c6-ring .orbit { fill: none; stroke: var(--border2); stroke-width: .3; stroke-dasharray: 1 1.6; }
+  .c6-ring .arc { fill: none; stroke: var(--accent); stroke-width: .55; stroke-linecap: round; transition: stroke-dashoffset .9s var(--ease); }
+  .c6-ring .iter { fill: none; stroke: var(--me); stroke-width: .5; stroke-dasharray: 1.2 1.2; opacity: 0; transition: opacity .3s; }
+  .c6-ring .iter.on { opacity: 1; animation: c6dash 1s linear infinite; }
+  @keyframes c6dash { to { stroke-dashoffset: -4.8; } }
+  .c6-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 56%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+  .c6-core > div { position: absolute; inset: 0; display: grid; place-items: center; padding: 17%; opacity: 0; transform: scale(.94); transition: opacity .4s, transform .5s var(--ease); }
+  .c6-core > div.on { opacity: 1; transform: none; }
+  .c6-core > div > * { width: 100%; }
+  .c6-core .ag > div { padding: 5px 8px; font-size: 11px; }
+  .c6-core .m-code { font-size: 10px; padding: 9px 10px; }
+  .c6-stickies { position: relative; height: 120px; }
+  .c6-stickies span { position: absolute; width: 82px; padding: 8px; font: 600 10.5px/1.3 var(--sans); color: #1c1917; border-radius: 2px; box-shadow: 0 8px 16px -8px rgba(0,0,0,.6); opacity: 0; transform: translateY(-8px) rotate(var(--r)); transition: opacity .3s, transform .4s var(--ease); }
+  .c6-stickies span.on { opacity: 1; transform: rotate(var(--r)); }
+  .c6-tree { font: 11px/1.8 var(--mono); color: var(--text2); }
+  .c6-tree div { opacity: .35; transition: opacity .3s, color .3s; white-space: nowrap; }
+  .c6-tree div.on { opacity: 1; }
+  .c6-tree .dir { color: var(--text); }
+  .c6-tree .ai { color: var(--ai); }
+  .c6-rev { position: relative; }
+  .c6-rev .pin { position: absolute; right: -6px; top: 26px; display: flex; gap: 5px; align-items: center; font: 500 10px var(--sans); opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+  .c6-rev .pin.on { opacity: 1; transform: none; }
+  .c6-rev .pin span { background: var(--surface); border: 1px solid var(--border); padding: 3px 6px; border-radius: 5px; white-space: nowrap; }
+  .c6-rev .verdict { margin-top: 8px; text-align: center; font: 600 10.5px var(--mono); color: var(--text3); }
+  .c6-rev .verdict.back { color: #f87171; } .c6-rev .verdict.ok { color: var(--accent); }
+  .c6-pr { border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); padding: 10px; display: grid; gap: 7px; font-size: 11px; }
+  .c6-pr .top { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .c6-pr .top em { font: 500 9.5px var(--mono); font-style: normal; color: var(--accent); background: var(--accent-dim); padding: 1px 6px; border-radius: 99px; margin-left: auto; transition: color .3s, background .3s; }
+  .c6-pr .cm { display: flex; gap: 6px; align-items: center; color: var(--text2); opacity: 0; transition: opacity .3s; }
+  .c6-pr .cm.on { opacity: 1; }
+  .c6-pr .av { width: 15px; height: 15px; font-size: 7px; }
+  .c6-pr .ck { font: 10px var(--mono); color: var(--text3); }
+  .c6-pr .ck.on { color: var(--accent); }
+  .c6-ship { text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .c6-ship .merge { font: 600 11px var(--mono); padding: 6px 12px; border-radius: 99px; background: #8957e5; color: #fff; }
+  .c6-ship .live { font: 600 12px var(--sans); color: var(--accent); opacity: 0; transform: scale(.8); transition: opacity .3s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .c6-ship .live.on { opacity: 1; transform: none; }
+  .c6-pt { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border2); transition: background .3s, border-color .3s, box-shadow .3s, transform .3s; z-index: 1; }
+  .c6-pt.past { border-color: var(--accent); }
+  .c6-pt.on { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-dim), 0 0 18px rgba(var(--accent-rgb), .55); transform: scale(1.15); }
+  .c6-lbl { position: absolute; transform: translate(-50%, -50%); font: 500 12.5px var(--sans); color: var(--text3); white-space: nowrap; transition: color .3s; }
+  .c6-lbl.past { color: var(--text2); }
+  .c6-lbl.on { color: var(--text); font-weight: 600; }
+  .c6-copy .n { font: 500 11px var(--mono); color: var(--text3); margin-bottom: 8px; }
+  .c6-copy .n b { color: var(--accent); font-weight: 500; }
+  .c6-copy .who { display: inline-flex; gap: 7px; align-items: center; font: 11px var(--mono); color: var(--text3); margin-bottom: 14px; }
+  .c6-copy h3 { font-size: 28px; letter-spacing: -.02em; line-height: 1.15; margin-bottom: 10px; }
+  .c6-copy p { color: var(--text2); line-height: 1.65; font-size: 15.5px; min-height: 5.2em; max-width: 44ch; }
+  .c6-team { background: #f59e0b !important; }
+  @media (max-width: 1000px) { .c6 { grid-template-columns: 1fr; } .c6-ring { margin: 30px auto; max-width: calc(100% - 60px); } }
+
+  @media (max-width: 900px) {
+    .a1-grid { grid-template-columns: 1fr; } .a1-arrow { width: auto; height: 30px; transform: rotate(90deg); }
+    .a1-review { grid-template-columns: 1fr; } .a1-checks { justify-content: flex-start; }
+    .a3 { grid-template-columns: 1fr 1fr; gap: 14px 0; } .a3-track { display: none; }
+    .b3 { grid-template-columns: 1fr; } .b3-stage { border-left: 0; border-top: 1px solid var(--border); }
+    .b5 { grid-template-columns: 1fr; } .b5-ring { margin: 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<nav class="switcher">
+  <a href="#a1">A1</a><a href="#a3">A3</a>
+  <span class="sep"></span>
+  <a href="#b3">B3</a><a href="#b5">B5</a>
+  <span class="sep"></span>
+  <a href="#c1">C1</a><a href="#c2">C2</a><a href="#c3">C3</a><a href="#c4">C4</a><a href="#c5">C5</a><a href="#c6">C6</a><a href="#d1">D1</a><a href="#d2">D2</a><a href="#d3">D3</a>
+  <span class="sep"></span>
+  <button type="button" id="theme">light / dark</button>
+</nav>
+
+<!-- ═════════ A1 — Numbered ═════════ -->
+<section class="idea" id="a1"><div class="wrap">
+  <div class="tag"><b>A1</b> Polish · numbered steps in plain English, plus the missing "I review &amp; ship"</div>
+  <div class="eyebrow">How I work</div>
+  <h2>I frame it, spec it, let agents build it, then I decide what ships.</h2>
+  <p class="lede">Each step has a plain-English title first and the mock second. The canvas actually looks like a canvas now, and the flow ends on a person making the call instead of an agent "thinking…".</p>
+  <div class="a1-grid">
+    <div class="card a1-col">
+      <span class="a1-n">01</span>
+      <h3>Frame it on canvas</h3>
+      <p>Sticky notes, flows and rough frames until the problem is clear.</p>
+      <div class="m-canvas">
+        <div class="st" style="left:12px;top:14px;background:var(--sticky1);transform:rotate(-3deg)">Admins wait days for access</div>
+        <div class="st" style="left:96px;top:22px;background:var(--sticky2);transform:rotate(2deg)">Needs audit trail</div>
+        <div class="st" style="left:180px;top:10px;background:var(--sticky3);transform:rotate(-1deg)">Self-serve?</div>
+        <div class="fl" style="left:14px;bottom:18px"><span>invite</span><i></i><span>approve</span><i></i><span>done</span></div>
+      </div>
+      <div class="who"><span class="me">●</span> me</div>
+    </div>
+    <div class="a1-arrow">→</div>
+    <div class="card a1-col">
+      <span class="a1-n">02</span>
+      <h3>Write it down as a spec</h3>
+      <p>The decisions become a spec in code that agents can't misread.</p>
+      <div class="m-code"><span class="h">## brief</span>
+self-serve team setup
+<span class="h">## must</span>
+- role-based access
+- approvals + audit trail
+<span class="h">## done when</span>
+<span class="k">testable prototype, 48h</span></div>
+      <div class="who"><span class="me">●</span> me</div>
+    </div>
+    <div class="a1-arrow">→</div>
+    <div class="card a1-col">
+      <span class="a1-n">03</span>
+      <h3>Agents do the legwork</h3>
+      <p>Specialists draft flows, copy, accessibility checks and a prototype.</p>
+      <div class="m-agents">
+        <div class="done"><i></i>Flows<small>done</small></div>
+        <div class="done"><i></i>Copy<small>done</small></div>
+        <div class="on"><i></i>Accessibility<small>checking…</small></div>
+        <div><i></i>Prototype<small>queued</small></div>
+      </div>
+      <div class="who"><span class="ai">●</span> agents</div>
+    </div>
+  </div>
+  <div class="card a1-review">
+    <span class="a1-n">04</span>
+    <div><h3>I review, cut and ship</h3><p>Nothing goes out until I've pushed back on it. Taste and judgement stay with me.</p></div>
+    <div class="a1-checks"><span>matches the brief</span><span>passes a11y</span><span>tested with users</span></div>
+  </div>
+</div></section>
+
+<!-- ═════════ A3 — Pipeline with checkpoints ═════════ -->
+<section class="idea" id="a3"><div class="wrap">
+  <div class="tag"><b>A3</b> Polish · the four artifacts on a pipeline, with my sign-off between each</div>
+  <div class="eyebrow">How I work</div>
+  <h2>Nothing moves forward without a human sign-off.</h2>
+  <p class="lede">Same pieces, shown as the actual things that get made, joined by a line. The blue checkpoints show where my judgement comes in.</p>
+  <div class="a3-track" aria-hidden="true">
+    <div class="line"></div>
+    <div class="dot" style="left:12.5%">1</div>
+    <div class="gate" style="left:25%"><i>S</i>approved</div>
+    <div class="dot" style="left:37.5%">2</div>
+    <div class="gate" style="left:50%"><i>S</i>approved</div>
+    <div class="dot" style="left:62.5%">3</div>
+    <div class="gate" style="left:75%"><i>S</i>picked 1 of 3</div>
+    <div class="dot" style="left:87.5%">4</div>
+    <div class="pkt"></div>
+  </div>
+  <div class="a3">
+    <div class="a3-node"><div class="card"><h4>Canvas <small>me</small></h4>
+      <div class="m-canvas" style="height:120px">
+        <div class="st" style="left:10px;top:10px;background:var(--sticky1);transform:rotate(-3deg);width:66px">Admins wait days</div>
+        <div class="st" style="left:84px;top:18px;background:var(--sticky2);transform:rotate(2deg);width:66px">Audit trail</div>
+        <div class="fl" style="left:10px;bottom:12px"><span>invite</span><i></i><span>done</span></div>
+      </div><p>The problem, sketched until it's clear.</p></div></div>
+    <div class="a3-node"><div class="card"><h4>Spec <small>me</small></h4>
+      <div class="m-code" style="height:120px;font-size:10.5px"><span class="h">## must</span>
+- role-based access
+- approvals
+- audit trail</div><p>Decisions written so agents can't misread them.</p></div></div>
+    <div class="a3-node"><div class="card"><h4>Agents <small>5 specialists</small></h4>
+      <div class="m-agents" style="height:120px;align-content:start">
+        <div class="done"><i></i>Flows<small>done</small></div>
+        <div class="on"><i></i>Accessibility<small>…</small></div>
+        <div><i></i>Prototype<small>queued</small></div>
+      </div><p>Drafts, checks and options, fast.</p></div></div>
+    <div class="a3-node"><div class="card"><h4>Shipped <small>me</small></h4>
+      <div class="m-screen" style="height:120px"><div class="bar"><i></i><i></i><i></i></div><div class="bd">
+        <div class="ln t"></div><div class="row"><div class="av"></div><div class="ln" style="width:45%"></div><span class="pill">admin</span></div>
+        <div class="row"><div class="av"></div><div class="ln" style="width:35%"></div><span class="pill">viewer</span></div>
+      </div></div><p>The one I chose, refined and live.</p></div></div>
+  </div>
+  <div class="a3-legend"><span><i style="background:var(--me)"></i>my decision points</span><span><i style="background:var(--accent)"></i>the work moving through</span></div>
+</div></section>
+
+<!-- ═════════ B3 — Follow one idea ═════════ -->
+<section class="idea" id="b3"><div class="wrap">
+  <div class="tag"><b>B3</b> New concept · follow one idea from sticky note to shipped (click through)</div>
+  <div class="eyebrow">How I work</div>
+  <h2>Follow one idea through.</h2>
+  <p class="lede">A story, not a system diagram. One sticky note, four clicks, and you've seen the whole process with the artifact at every stage.</p>
+  <div class="card b3" id="b3box">
+    <div class="b3-copy">
+      <div class="n" id="b3n">01 / 04</div>
+      <h3 id="b3h"></h3>
+      <p id="b3p"></p>
+      <span class="who" id="b3who"></span>
+      <div class="b3-nav"><div class="b3-dots" id="b3dots"></div><button class="b3-next" id="b3next" type="button">Next →</button></div>
+    </div>
+    <div class="b3-stage">
+      <div class="on"><div class="b3-sticky">Admins wait days to get their team access.<small>— the problem</small></div></div>
+      <div><div class="m-code"><span class="k"># team-setup.spec.md</span>
+<span class="h">## must</span>
+- self-serve invites
+- role-based access
+- approvals + audit trail
+<span class="h">## done when</span>
+an admin sets up a team
+in under 5 minutes</div></div>
+      <div><div class="b3-vars">
+        <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="btn" style="width:40px"></div></div></div>
+        <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="row"><div class="av"></div><div class="ln" style="width:50%"></div></div><div class="row"><div class="av"></div><div class="ln" style="width:40%"></div></div><div class="btn" style="width:40px"></div></div></div>
+        <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:50%"></div></div></div>
+      </div></div>
+      <div><div class="b3-ship"><div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd">
+        <div class="ln t"></div>
+        <div class="row"><div class="av"></div><div class="ln" style="width:40%"></div><span class="pill">admin</span></div>
+        <div class="row"><div class="av"></div><div class="ln" style="width:52%"></div><span class="pill">viewer</span></div>
+        <div class="row"><div class="av"></div><div class="ln" style="width:34%"></div><span class="pill">editor</span></div>
+        <div class="btn"></div>
+      </div></div><span class="badge">shipped ✓</span></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ B5 — The loop ═════════ -->
+<section class="idea" id="b5"><div class="wrap">
+  <div class="tag"><b>B5</b> New concept · it's a loop, not a line, with me in the middle (click the stages)</div>
+  <div class="b5">
+    <div class="b5-ring" id="b5ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="orbit" cx="50" cy="50" r="38"/></svg>
+      <div class="b5-spin" aria-hidden="true"><i></i></div>
+      <div class="b5-core"><b>Me</b><small>in the loop</small></div>
+    </div>
+    <div class="b5-copy">
+      <div class="eyebrow">How I work</div>
+      <h3 id="b5h"></h3>
+      <p id="b5p"></p>
+      <div class="who" id="b5who"></div>
+      <div class="hint">click a stage · it loops until it's right</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ C1 — A1, alive ═════════ -->
+<section class="idea" id="c1"><div class="wrap">
+  <div class="tag"><b>C1</b> A1 + your animation · panels rise in, agents run one by one, then step 04 unlocks</div>
+  <div class="eyebrow">How I work</div>
+  <h2>I frame it, spec it, let agents build it, then I decide what ships.</h2>
+  <p class="lede">Same layout as A1, but it plays like your current section: the work moves left to right, the agents tick through, and the review step only lights up once there's something to review.</p>
+  <div class="c1-grid">
+    <div class="card c1-col rv" style="--d:0ms" data-k="0">
+      <span class="c1-n">01</span><h3>Frame it on canvas</h3><p>Sticky notes, flows and rough frames until the problem is clear.</p>
+      <div class="m-canvas c1-canvas">
+        <div class="st" style="--r:-3deg;left:12px;top:14px;background:var(--sticky1)">Admins wait days for access</div>
+        <div class="st" style="--r:2deg;left:96px;top:22px;background:var(--sticky2)">Needs audit trail</div>
+        <div class="st" style="--r:-1deg;left:180px;top:10px;background:var(--sticky3)">Self-serve?</div>
+        <div class="fl" style="left:14px;bottom:18px"><span>invite</span><i></i><span>approve</span><i></i><span>done</span></div>
+      </div>
+      <div class="who"><i class="av s">S</i>me</div>
+    </div>
+    <div class="c1-arrow rv" style="--d:120ms"><i></i></div>
+    <div class="card c1-col rv" style="--d:200ms" data-k="1">
+      <span class="c1-n">02</span><h3>Write it down as a spec</h3><p>The decisions become a spec in code that agents can't misread.</p>
+      <div class="m-code typed"><span class="ln h">## brief</span>
+<span class="ln">self-serve team setup</span>
+<span class="ln h">## must</span>
+<span class="ln">- role-based access</span>
+<span class="ln">- approvals + audit trail</span>
+<span class="ln h">## done when</span>
+<span class="ln k">testable prototype, 48h</span></div>
+      <div class="who"><i class="av s">S</i>me</div>
+    </div>
+    <div class="c1-arrow rv" style="--d:320ms"><i></i></div>
+    <div class="card c1-col rv" style="--d:400ms" data-k="2">
+      <span class="c1-n">03</span><h3>Agents do the legwork</h3><p>Specialists draft flows, copy, accessibility checks and a prototype.</p>
+      <div class="ag"><div><i></i>Flows<small>idle</small></div><div><i></i>Copy<small>idle</small></div><div><i></i>Accessibility<small>idle</small></div><div><i></i>Prototype<small>idle</small></div></div>
+      <div class="who"><i class="av a">AI</i>agents</div>
+    </div>
+  </div>
+  <div class="card c1-review rv" style="--d:550ms">
+    <span class="c1-n">04</span>
+    <div><h3>I review, cut and ship</h3><p class="state">waiting on agents…</p></div>
+    <div class="c1-checks"><span>matches the brief</span><span>passes a11y</span><span>tested with users</span></div>
+  </div>
+</div></section>
+
+<!-- ═════════ C2 — A3, packet-driven ═════════ -->
+<section class="idea" id="c2"><div class="wrap">
+  <div class="tag"><b>C2</b> A3 + your animation · the dot carries the work; each card comes alive as it arrives</div>
+  <div class="eyebrow">How I work</div>
+  <h2>Nothing moves forward without a human sign-off.</h2>
+  <p class="lede">The dot stops at each checkpoint and waits for my sign-off before it moves on. Each card animates only while the work is inside it.</p>
+  <div class="c2-track rv" aria-hidden="true">
+    <div class="line"></div><div class="fill"></div>
+    <div class="dot" style="left:12.5%">1</div>
+    <div class="gate" style="left:25%"><i class="av">S</i><span>review</span></div>
+    <div class="dot" style="left:37.5%">2</div>
+    <div class="gate" style="left:50%"><i class="av">S</i><span>review</span></div>
+    <div class="dot" style="left:62.5%">3</div>
+    <div class="gate" style="left:75%"><i class="av">S</i><span>review</span></div>
+    <div class="dot" style="left:87.5%">4</div>
+    <div class="pkt"></div>
+  </div>
+  <div class="c2">
+    <div class="c2-node rv" style="--d:100ms"><div class="card"><h4>Canvas <small>me</small></h4>
+      <div class="m-canvas c1-canvas" style="height:120px">
+        <div class="st" style="--r:-3deg;left:10px;top:10px;background:var(--sticky1);width:66px">Admins wait days</div>
+        <div class="st" style="--r:2deg;left:84px;top:18px;background:var(--sticky2);width:66px">Audit trail</div>
+        <div class="fl" style="left:10px;bottom:12px"><span>invite</span><i></i><span>done</span></div>
+      </div><p>The problem, sketched until it's clear.</p></div></div>
+    <div class="c2-node rv" style="--d:200ms"><div class="card"><h4>Spec <small>me</small></h4>
+      <div class="m-code typed" style="height:120px;font-size:10.5px"><span class="ln h">## must</span>
+<span class="ln">- role-based access</span>
+<span class="ln">- approvals</span>
+<span class="ln">- audit trail</span></div><p>Decisions written so agents can't misread them.</p></div></div>
+    <div class="c2-node rv" style="--d:300ms"><div class="card"><h4>Agents <small>specialists</small></h4>
+      <div class="ag" style="height:120px"><div><i></i>Flows<small>idle</small></div><div><i></i>Accessibility<small>idle</small></div><div><i></i>Prototype<small>idle</small></div></div>
+      <p>Drafts, checks and options, fast.</p></div></div>
+    <div class="c2-node rv" style="--d:400ms"><div class="card"><h4>Shipped <small>me</small></h4>
+      <div class="m-screen" style="height:120px;position:relative"><div class="bar"><i></i><i></i><i></i></div><div class="bd">
+        <div class="ln t"></div><div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:45%"></div><span class="pill">admin</span></div>
+        <div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:35%"></div><span class="pill">viewer</span></div>
+      </div><span class="c2-stamp">live ✓</span></div><p>The one I chose, refined and live.</p></div></div>
+  </div>
+</div></section>
+
+<!-- ═════════ C3 — B3 as scrollytelling ═════════ -->
+<section class="idea" id="c3"><div class="wrap">
+  <div class="tag"><b>C3</b> B3 + your animation · scroll to follow one idea; the artifact on the left changes as you go</div>
+  <div class="eyebrow">How I work</div>
+  <h2>Follow one idea through.</h2>
+  <p class="lede">No buttons. You just keep scrolling and the story tells itself, with the agents running for real at step 3.</p>
+  <div class="c3">
+    <div class="c3-stage">
+      <div class="c3-prog"><i></i><i></i><i></i><i></i></div>
+      <div class="on"><div class="b3-sticky" style="margin:auto">Admins wait days to get their team access.<small>— the problem</small></div></div>
+      <div><div class="m-code typed"><span class="ln k"># team-setup.spec.md</span>
+<span class="ln h">## must</span>
+<span class="ln">- self-serve invites</span>
+<span class="ln">- role-based access</span>
+<span class="ln">- approvals + audit trail</span>
+<span class="ln h">## done when</span>
+<span class="ln">an admin sets up a team</span>
+<span class="ln">in under 5 minutes</span></div></div>
+      <div><div class="c3-build">
+        <div class="ag"><div><i></i>Flows<small>idle</small></div><div><i></i>Copy<small>idle</small></div><div><i></i>Accessibility<small>idle</small></div></div>
+        <div class="vars">
+          <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="ln"></div><div class="ln" style="width:60%"></div></div></div>
+          <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:50%"></div></div><div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:40%"></div></div></div></div>
+          <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div></div>
+        </div>
+      </div></div>
+      <div><div class="b3-ship"><div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd">
+        <div class="ln t"></div>
+        <div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:40%"></div><span class="pill">admin</span></div>
+        <div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:52%"></div><span class="pill">viewer</span></div>
+        <div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:34%"></div><span class="pill">editor</span></div>
+        <div class="btn"></div>
+      </div></div><span class="badge">shipped ✓</span></div></div>
+    </div>
+    <div class="c3-steps">
+      <div class="c3-step on"><div class="n">01</div><h3>It starts as a sticky note.</h3><p>Someone says admins wait days to get their team access. Before anything gets designed, I get the problem sharp enough to fit on a sticky.</p><div class="who"><i class="av s">S</i>me</div></div>
+      <div class="c3-step"><div class="n">02</div><h3>I turn it into a spec.</h3><p>The decisions go into a short spec in code. It's the one thing everyone, people and agents, works from.</p><div class="who"><i class="av s">S</i>me</div></div>
+      <div class="c3-step"><div class="n">03</div><h3>Agents draft three options.</h3><p>Specialists work in parallel on flows, copy and accessibility. I get options to react to, not a blank page, and I pick one.</p><div class="who"><i class="av a">AI</i>agents, then <i class="av s">S</i>me</div></div>
+      <div class="c3-step"><div class="n">04</div><h3>I refine it and ship it.</h3><p>I push back, cut what doesn't serve the problem, and take one option the rest of the way. That part is never delegated.</p><div class="who"><i class="av s">S</i>me</div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ C4 — B5 with the artifact in the middle ═════════ -->
+<section class="idea" id="c4"><div class="wrap">
+  <div class="tag"><b>C4</b> B5 + your animation · the dot stops at each stage and the centre shows what's being made</div>
+  <div class="c4">
+    <div class="c4-ring" id="c4ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="orbit" cx="50" cy="50" r="41"/><circle class="arc" cx="50" cy="50" r="41" transform="rotate(-90 50 50)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+      <div class="c4-spin" aria-hidden="true"><i></i></div>
+      <div class="c4-core">
+        <div class="on"><div class="c4-sticky">Admins wait days for access.</div></div>
+        <div><div class="m-code typed"><span class="ln h">## must</span>
+<span class="ln">- self-serve</span>
+<span class="ln">- roles</span>
+<span class="ln">- audit trail</span></div></div>
+        <div><div class="ag" style="width:100%"><div><i></i>Flows<small>idle</small></div><div><i></i>Copy<small>idle</small></div><div><i></i>A11y<small>idle</small></div></div></div>
+        <div><div class="m-screen" style="width:100%"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:50%"></div><span class="pill">✓</span></div><div class="btn" style="width:44px"></div></div></div></div>
+      </div>
+    </div>
+    <div class="c4-copy">
+      <div class="eyebrow">How I work</div>
+      <h3 id="c4h"></h3>
+      <p id="c4p"></p>
+      <div class="who" id="c4who"></div>
+      <div class="round">round <b id="c4r">1</b> · it loops until it's right</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ C5 — live board ═════════ -->
+<section class="idea" id="c5"><div class="wrap">
+  <div class="tag"><b>C5</b> New · a live board: real-feeling tasks move across, agents think, I send one back</div>
+  <div class="eyebrow">How I work</div>
+  <h2>What a week on my board looks like.</h2>
+  <p class="lede">Everyone knows how to read a board. Blue columns are mine, purple is the agents', and you'll see me send one back.</p>
+  <div class="card c5 rv" id="c5box">
+    <div class="c5-cols">
+      <div class="c5-col me"><header><b>Frame</b><span>0</span></header></div>
+      <div class="c5-col me"><header><b>Spec</b><span>0</span></header></div>
+      <div class="c5-col ai"><header><b>Agents</b><span>0</span></header></div>
+      <div class="c5-col me"><header><b>Review</b><span>0</span></header></div>
+      <div class="c5-col"><header><b>Shipped</b><span>0</span></header></div>
+    </div>
+  </div>
+  <div class="c5-foot"><span><i class="av s">S</i>my columns</span><span><i class="av a">AI</i>agents' column</span><span style="color:var(--text3)">loops</span></div>
+</div></section>
+
+<!-- ═════════ C6 — the real cycle ═════════ -->
+<section class="idea" id="c6"><div class="wrap">
+  <div class="tag"><b>C6</b> Your cycle · discovery → context repo → specs → build ⇄ review → GitHub → ship</div>
+  <div class="c6">
+    <div class="c6-ring" id="c6ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="orbit" cx="50" cy="50" r="42"/>
+        <circle class="arc" cx="50" cy="50" r="42" transform="rotate(-90 50 50)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+        <path class="iter" id="c6iter" d=""/>
+      </svg>
+      <div class="c6-core">
+        <div><div class="c6-stickies">
+          <span style="--r:-4deg;left:0;top:4px;background:var(--sticky1)">"I wait days for access"</span>
+          <span style="--r:3deg;right:0;top:12px;background:var(--sticky2)">No audit trail</span>
+          <span style="--r:-1deg;left:22%;top:64px;background:var(--sticky3)">IT is the bottleneck</span>
+        </div></div>
+        <div><div class="c6-tree">
+          <div class="dir">team-repo/</div>
+          <div>&nbsp;└ context/</div>
+          <div>&nbsp;&nbsp;&nbsp;├ pain-points.md</div>
+          <div>&nbsp;&nbsp;&nbsp;├ interviews.md</div>
+          <div>&nbsp;&nbsp;&nbsp;└ constraints.md</div>
+          <div class="ai">&nbsp;&nbsp;→ agents read this</div>
+        </div></div>
+        <div><div class="m-code typed"><span class="ln k">specs/team-setup.md</span>
+<span class="ln h">## from context</span>
+<span class="ln">- self-serve invites</span>
+<span class="ln">- roles + approvals</span>
+<span class="ln">- audit trail</span></div></div>
+        <div><div class="ag"><div><i></i>Flows<small>idle</small></div><div><i></i>UI<small>idle</small></div><div><i></i>A11y<small>idle</small></div></div></div>
+        <div><div class="c6-rev">
+          <div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:50%"></div><span class="pill">admin</span></div><div class="btn" style="width:44px"></div></div></div>
+          <div class="pin"><i class="av s">S</i><span>too many steps</span></div>
+          <div class="verdict">reviewing…</div>
+        </div></div>
+        <div><div class="c6-pr">
+          <div class="top">⑂ #42 team setup<em>open</em></div>
+          <div class="cm"><i class="av" style="background:#f59e0b">E</i>eng: "can we reuse the role picker?"</div>
+          <div class="cm"><i class="av" style="background:#14b8a6">P</i>pm: "ship behind a flag"</div>
+          <div class="ck">checks running…</div>
+        </div></div>
+        <div><div class="c6-ship"><span class="merge">merged → main</span><span class="live">shipped ✓</span></div></div>
+      </div>
+    </div>
+    <div class="c6-copy">
+      <div class="eyebrow">How I work</div>
+      <div class="n" id="c6n"></div>
+      <div class="who" id="c6who"></div>
+      <h3 id="c6h"></h3>
+      <p id="c6p"></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ D1 — timeline with the loop ═════════ -->
+<section class="idea" id="d1"><div class="wrap">
+  <div class="tag"><b>D1</b> Your cycle as a timeline · the review ⇄ build loop is drawn right on the track</div>
+  <div class="eyebrow">How I work</div>
+  <h2>From pain point to production.</h2>
+  <p class="lede">A straight line people can read left to right, with the one loop that matters (review sends it back to build) drawn on top.</p>
+  <div class="d1-track" id="d1track"><div class="base"></div><div class="fill"></div></div>
+  <div class="d1">
+    <div class="d-stage" id="d1stage"></div>
+    <div class="d-copy"><div class="n" id="d1n"></div><div class="who" id="d1who"></div><h3 id="d1h"></h3><p id="d1p"></p><div class="d1-again">↺ then the next round starts from discovery</div></div>
+  </div>
+</div></section>
+
+<!-- ═════════ D2 — deck ═════════ -->
+<section class="idea" id="d2"><div class="wrap">
+  <div class="tag"><b>D2</b> Your cycle as a deck · each step leaves an artifact on the pile</div>
+  <div class="d2">
+    <div>
+      <div class="eyebrow">How I work</div>
+      <div class="d-copy"><div class="n" id="d2n"></div><div class="who" id="d2who"></div><h3 id="d2h"></h3><p id="d2p"></p></div>
+      <div class="d2-dots" id="d2dots"></div>
+    </div>
+    <div class="d2-deck" id="d2deck"></div>
+  </div>
+</div></section>
+
+<!-- ═════════ D3 — git graph ═════════ -->
+<section class="idea" id="d3"><div class="wrap">
+  <div class="tag"><b>D3</b> Your cycle as a git history · because it literally lives in a repo</div>
+  <div class="eyebrow">How I work</div>
+  <h2>Every project reads like a commit history.</h2>
+  <p class="lede">Context lands on main, a branch carries the work, agents and I trade commits until it's right, and the team signs off before it merges.</p>
+  <div class="card d3">
+    <div class="d3-bar"><b>team-repo</b><span class="br">⑂ feature/team-setup</span><span class="st" id="d3st">in progress</span></div>
+    <div id="d3rows"></div>
+  </div>
+  <div class="d3-legend"><span><i class="av s">S</i>me</span><span><i class="av a">AI</i>agents</span><span><i class="av t">T</i>team</span></div>
+</div></section>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  document.getElementById('theme').onclick = () => root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+
+  /* B3: click-through story */
+  (() => {
+    const S = [
+      ['It starts as a sticky note.', 'Someone says admins wait days to get their team access. Before anything gets designed, I get that problem sharp enough to fit on a sticky.', 'me', 'S'],
+      ['I turn it into a spec.', 'The decisions go into a short spec in code: what it must do, what done looks like. It’s the one thing everyone, people and agents, works from.', 'me', 'S'],
+      ['Agents draft three options.', 'Specialist agents work in parallel: flows, copy, accessibility and a clickable prototype. I get options to react to, not a blank page.', 'agents', 'AI'],
+      ['I pick, refine, and ship.', 'I push back, cut what doesn’t serve the problem, and take one option the rest of the way. That part is never delegated.', 'me', 'S'],
+    ];
+    const stage = [...document.querySelectorAll('#b3box .b3-stage > div')], dots = document.getElementById('b3dots');
+    S.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.ariaLabel = 'Step ' + (k + 1); b.onclick = () => show(k); dots.appendChild(b); });
+    const vars = document.querySelectorAll('.b3-vars .m-screen');
+    const show = (n) => {
+      const [h, p, who, av] = S[n];
+      document.getElementById('b3n').textContent = `0${n + 1} / 04`;
+      document.getElementById('b3h').textContent = h; document.getElementById('b3p').textContent = p;
+      document.getElementById('b3who').innerHTML = `<i style="background:var(--${who === 'me' ? 'me' : 'ai'})">${av}</i>${who === 'me' ? 'me' : 'agents'}`;
+      stage.forEach((s, k) => s.classList.toggle('on', k === n));
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === n));
+      if (n === 2) setTimeout(() => { vars[1].classList.add('pick'); vars[0].classList.add('x'); vars[2].classList.add('x'); }, reduce ? 0 : 900);
+      else vars.forEach((v) => v.classList.remove('pick', 'x'));
+      document.getElementById('b3next').textContent = n === 3 ? 'Start over ↺' : 'Next →';
+      cur = n;
+    };
+    let cur = 0;
+    document.getElementById('b3next').onclick = () => show((cur + 1) % S.length);
+    show(0);
+  })();
+
+  /* B5: loop with clickable stages */
+  (() => {
+    const ring = document.getElementById('b5ring');
+    const N = [
+      ['Frame', 'Frame the problem', 'Sketch it on canvas with the team until the real problem is clear: who’s stuck, and why.', 'me'],
+      ['Spec', 'Write it down', 'Turn the decisions into a spec in code, so people and agents are building the same thing.', 'me'],
+      ['Build', 'Let agents build', 'Specialists draft flows, copy, accessibility checks and a prototype, in parallel and in hours.', 'agents'],
+      ['Review', 'Push back', 'I review everything they make. Most of it gets cut or sent back. Then it goes around again.', 'me'],
+    ];
+    const pos = [[50, 12], [88, 50], [50, 88], [12, 50]];
+    let on = 0, t = 0;
+    const nodes = N.map(([lbl], k) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'b5-node';
+      b.innerHTML = `<small>0${k + 1}</small>${lbl}`; b.style.left = pos[k][0] + '%'; b.style.top = pos[k][1] + '%';
+      b.onclick = () => { clearInterval(t); show(k); }; ring.appendChild(b); return b;
+    });
+    const show = (k) => {
+      on = k; nodes.forEach((n, j) => n.classList.toggle('on', j === k));
+      document.getElementById('b5h').textContent = N[k][1]; document.getElementById('b5p').textContent = N[k][2];
+      document.getElementById('b5who').innerHTML = N[k][3] === 'me' ? '<span class="me">●</span> me' : '<span class="ai">●</span> agents, while I watch';
+    };
+    show(0);
+    if (!reduce) t = setInterval(() => show((on + 1) % 4), 3000);
+  })();
+  /* ═════════ C — shared player: your How I Work motion ═════════ */
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const player = (sec, run, opts = {}) => {
+    let vis = false, started = false;
+    const w = async (ms) => { await sleep(ms); while (!vis) await sleep(250); };
+    new IntersectionObserver(([e]) => {
+      vis = e.isIntersecting;
+      if (vis && !started) {
+        started = true; sec.classList.add('in');
+        if (reduce) { opts.still && opts.still(); return; }
+        (async () => { for (;;) await run(w); })();
+      }
+    }, { threshold: opts.threshold ?? .25 }).observe(sec);
+  };
+  const agSet = (row, st) => { row.className = st; row.querySelector('small').textContent = st === 'thinking' ? 'thinking...' : st || 'idle'; };
+  const agReset = (list) => [...list.children].forEach((r) => agSet(r, ''));
+  // her cycle: one at a time, idle → thinking... → done (kept done so the step can finish)
+  const agRun = async (list, w, think = 1100, gap = 250) => { for (const r of list.children) { agSet(r, 'thinking'); await w(think); agSet(r, 'done'); await w(gap); } };
+  const type = async (code, w, ms = 160) => { for (const l of code.querySelectorAll('.ln')) { l.classList.add('on'); await w(ms); } };
+  const untype = (code) => code.querySelectorAll('.ln').forEach((l) => l.classList.remove('on'));
+
+  /* C1 */
+  (() => {
+    const sec = document.getElementById('c1'), cols = sec.querySelectorAll('.c1-col'), arrows = sec.querySelectorAll('.c1-arrow');
+    const sts = sec.querySelectorAll('.c1-canvas .st'), code = sec.querySelector('.typed'), ag = sec.querySelector('.ag');
+    const rev = sec.querySelector('.c1-review'), state = rev.querySelector('.state'), checks = rev.querySelectorAll('.c1-checks span');
+    const cur = (k) => { cols.forEach((c, j) => c.classList.toggle('cur', j === k)); rev.classList.toggle('cur', k === 3); };
+    player(sec, async (w) => {
+      sts.forEach((s) => s.classList.remove('on')); untype(code); agReset(ag); checks.forEach((c) => c.classList.remove('on'));
+      arrows.forEach((a) => a.classList.remove('lit')); state.textContent = 'waiting on agents…'; cur(-1);
+      await w(900); cur(0);
+      for (const s of sts) { s.classList.add('on'); await w(280); }
+      await w(500); arrows[0].classList.add('lit'); cur(1);
+      await type(code, w); await w(400); arrows[1].classList.add('lit'); cur(2);
+      await agRun(ag, w); await w(300);
+      cur(3); state.textContent = 'reviewing…';
+      for (const c of checks) { await w(650); c.classList.add('on'); }
+      state.textContent = 'shipped ✓'; await w(2800);
+    }, { still: () => { sts.forEach((s) => s.classList.add('on')); code.querySelectorAll('.ln').forEach((l) => l.classList.add('on')); [...ag.children].forEach((r) => agSet(r, 'done')); checks.forEach((c) => c.classList.add('on')); cur(3); state.textContent = 'shipped ✓'; } });
+  })();
+
+  /* C2 */
+  (() => {
+    const sec = document.getElementById('c2'), nodes = sec.querySelectorAll('.c2-node'), dots = sec.querySelectorAll('.c2-track .dot'), gates = sec.querySelectorAll('.c2-track .gate');
+    const pkt = sec.querySelector('.pkt'), fill = sec.querySelector('.fill'), sts = sec.querySelectorAll('.c1-canvas .st'), code = sec.querySelector('.typed'), ag = sec.querySelector('.ag'), stamp = sec.querySelector('.c2-stamp');
+    const P = [12.5, 37.5, 62.5, 87.5];
+    const at = (k) => { pkt.style.left = `calc(${P[k]}% - 5px)`; fill.style.width = (P[k] - 12.5) + '%'; dots.forEach((d, j) => d.classList.toggle('on', j <= k)); nodes.forEach((n, j) => { n.classList.toggle('cur', j === k); n.classList.toggle('past', j < k); }); };
+    const gateTo = (k, pct) => { pkt.style.left = `calc(${pct}% - 5px)`; fill.style.width = (pct - 12.5) + '%'; };
+    const sign = async (g, w, label) => { g.querySelector('span').textContent = 'reviewing…'; await w(900); g.classList.add('ok'); g.querySelector('span').textContent = label; await w(400); };
+    player(sec, async (w) => {
+      sts.forEach((s) => s.classList.remove('on')); untype(code); agReset(ag); stamp.classList.remove('on');
+      gates.forEach((g) => { g.classList.remove('ok'); g.querySelector('span').textContent = 'review'; });
+      at(0); await w(700);
+      for (const s of sts) { s.classList.add('on'); await w(300); }
+      await w(400); gateTo(0, 25); await w(1100); await sign(gates[0], w, 'approved');
+      at(1); await w(1000); await type(code, w, 220);
+      await w(300); gateTo(1, 50); await w(1100); await sign(gates[1], w, 'approved');
+      at(2); await w(900); await agRun(ag, w, 950);
+      await w(200); gateTo(2, 75); await w(1100); await sign(gates[2], w, 'picked 1 of 3');
+      at(3); await w(1000); stamp.classList.add('on'); await w(3000);
+    }, { still: () => { at(3); nodes.forEach((n) => n.classList.add('past')); sts.forEach((s) => s.classList.add('on')); code.querySelectorAll('.ln').forEach((l) => l.classList.add('on')); [...ag.children].forEach((r) => agSet(r, 'done')); gates.forEach((g) => g.classList.add('ok')); stamp.classList.add('on'); } });
+  })();
+
+  /* C3: scroll-driven */
+  (() => {
+    const sec = document.getElementById('c3'), steps = [...sec.querySelectorAll('.c3-step')], panes = [...sec.querySelectorAll('.c3-stage > div:not(.c3-prog)')], prog = sec.querySelectorAll('.c3-prog i');
+    const code = sec.querySelector('.typed'), ag = sec.querySelector('.ag'), vars = sec.querySelectorAll('.vars .m-screen');
+    let cur = -1, tok = 0;
+    const go = async (k) => {
+      if (k === cur) return; cur = k; const my = ++tok;
+      const w = async (ms) => { await sleep(reduce ? 0 : ms); if (my !== tok) throw 0; };
+      steps.forEach((s, j) => s.classList.toggle('on', j === k)); panes.forEach((p, j) => p.classList.toggle('on', j === k)); prog.forEach((p, j) => p.classList.toggle('on', j <= k));
+      try {
+        if (k === 1) { untype(code); await w(300); await type(code, w, 180); }
+        if (k === 2) {
+          agReset(ag); vars.forEach((v) => v.classList.remove('on', 'pick', 'x'));
+          await w(300); await agRun(ag, w, 800, 150);
+          for (const v of vars) { v.classList.add('on'); await w(220); }
+          await w(700); vars[1].classList.add('pick'); vars[0].classList.add('x'); vars[2].classList.add('x');
+        }
+      } catch (_) { /* scrolled on */ }
+    };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) go(steps.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach((s) => io.observe(s));
+    go(0);
+  })();
+
+  /* C4 */
+  (() => {
+    const sec = document.getElementById('c4'), ring = document.getElementById('c4ring'), spin = ring.querySelector('.c4-spin'), arc = ring.querySelector('.arc');
+    const panes = ring.querySelectorAll('.c4-core > div'), code = ring.querySelector('.typed'), ag = ring.querySelector('.ag');
+    const N = [
+      ['Frame', 'Frame the problem', 'Sketch it on canvas with the team until the real problem is clear: who’s stuck, and why.', 's'],
+      ['Spec', 'Write it down', 'Turn the decisions into a spec in code, so people and agents are building the same thing.', 's'],
+      ['Build', 'Let agents build', 'Specialists draft flows, copy and accessibility checks in parallel, in hours instead of weeks.', 'a'],
+      ['Review', 'Push back', 'I review everything they make. Most of it gets cut or sent back, then it goes around again.', 's'],
+    ];
+    const pos = [[50, 9], [91, 50], [50, 91], [9, 50]];
+    const nodes = N.map(([lbl], k) => { const b = document.createElement('div'); b.className = 'c4-node'; b.innerHTML = `<small>0${k + 1}</small>${lbl}`; b.style.left = pos[k][0] + '%'; b.style.top = pos[k][1] + '%'; ring.appendChild(b); return b; });
+    let turns = 0, round = 0;
+    const show = (k) => {
+      nodes.forEach((n, j) => n.classList.toggle('on', j === k)); panes.forEach((p, j) => p.classList.toggle('on', j === k));
+      document.getElementById('c4h').textContent = N[k][1]; document.getElementById('c4p').textContent = N[k][2];
+      document.getElementById('c4who').innerHTML = N[k][3] === 's' ? '<i class="av s">S</i>me' : '<i class="av a">AI</i>agents, while I watch';
+      spin.style.transform = `rotate(${turns * 360 + k * 90}deg)`; arc.style.strokeDashoffset = 100 - k * 25;
+    };
+    show(0);
+    player(sec, async (w) => {
+      round++; document.getElementById('c4r').textContent = round;
+      untype(code); agReset(ag); show(0); await w(2600);
+      show(1); await w(600); await type(code, w, 220); await w(1200);
+      show(2); await w(600); await agRun(ag, w, 900, 200); await w(600);
+      show(3); arc.style.strokeDashoffset = 0; await w(3000);
+      turns++; spin.style.transition = 'transform 1s var(--ease)';
+    }, { still: () => show(0) });
+  })();
+
+  /* C5: board */
+  (() => {
+    const sec = document.getElementById('c5'), box = document.getElementById('c5box'), cols = [...box.querySelectorAll('.c5-col')];
+    const T = ['Team invites', 'Approval flow', 'Audit log'];
+    const cards = T.map((t) => { const c = document.createElement('div'); c.className = 'c5-card'; c.innerHTML = `<b>${t}</b><div class="st"><i></i><span></span></div>`; box.appendChild(c); return c; });
+    const state = T.map(() => ({ col: 0, cls: '', txt: 'sketching' }));
+    const layout = () => {
+      const b = box.getBoundingClientRect();
+      const per = cols.map(() => 0);
+      state.forEach((s, i) => {
+        const r = cols[s.col].getBoundingClientRect(), slot = per[s.col]++;
+        const c = cards[i]; c.style.width = (r.width - 20) + 'px';
+        c.style.transform = `translate(${r.left - b.left + 10}px, ${r.top - b.top + 38 + slot * 76}px)`;
+        c.className = 'c5-card ' + s.cls; c.querySelector('.st span').textContent = s.txt;
+      });
+      cols.forEach((c, j) => c.querySelector('header span').textContent = per[j]);
+    };
+    const set = (i, col, cls, txt) => { state[i] = { col, cls, txt }; layout(); };
+    new ResizeObserver(layout).observe(box);
+    // one beat = one move; reads like a week
+    const SCRIPT = [
+      [0, 1, '', 'writing spec'], [1, 0, '', 'sketching'],
+      [0, 2, 'think', 'agents thinking...'], [1, 1, '', 'writing spec'],
+      [0, 3, 'rev', 'Saniya reviewing'], [1, 2, 'think', 'agents thinking...'], [2, 1, '', 'writing spec'],
+      [0, 4, 'ship', 'shipped'], [1, 3, 'rev', 'Saniya reviewing'],
+      [1, 2, 'think back', 'sent back · retrying'], [2, 2, 'think', 'agents thinking...'],
+      [1, 3, 'rev', 'Saniya reviewing'], [2, 3, 'rev', 'Saniya reviewing'],
+      [1, 4, 'ship', 'shipped'], [2, 4, 'ship', 'shipped'],
+    ];
+    player(sec, async (w) => {
+      T.forEach((_, i) => set(i, 0, '', 'sketching')); await w(1400);
+      for (const [i, col, cls, txt] of SCRIPT) { set(i, col, cls, txt); await w(cls.includes('think') ? 1700 : 1200); }
+      await w(3000);
+    }, { still: () => T.forEach((_, i) => set(i, 4, 'ship', 'shipped')) });
+    layout();
+  })();
+
+  /* C6: the real cycle */
+  (() => {
+    const sec = document.getElementById('c6'), ring = document.getElementById('c6ring'), arc = ring.querySelector('.arc'), iter = document.getElementById('c6iter');
+    const panes = ring.querySelectorAll('.c6-core > div'), stickies = ring.querySelectorAll('.c6-stickies span'), tree = ring.querySelectorAll('.c6-tree div');
+    const code = ring.querySelector('.typed'), ag = ring.querySelector('.ag'), pin = ring.querySelector('.c6-rev .pin'), verdict = ring.querySelector('.c6-rev .verdict');
+    const cms = ring.querySelectorAll('.c6-pr .cm'), ck = ring.querySelector('.c6-pr .ck'), prTag = ring.querySelector('.c6-pr em'), live = ring.querySelector('.c6-ship .live');
+    const WHO = { s: '<i class="av s">S</i>me', a: '<i class="av a">AI</i>agents', t: '<i class="av c6-team">T</i>the team' };
+    const N = [
+      ['Discover', 'Dive into the pain points', 'Talk to the people who are stuck. Sit with the mess until the real problem shows up.', 's'],
+      ['Context', 'Hand it off as context', 'Everything I learned goes into the team repo: pain points, interviews, constraints. That’s what the agents read.', 's'],
+      ['Spec', 'Specs from the context', 'Agents draft specs straight from the repo, so nothing I learned gets lost in translation. I edit them.', 'a'],
+      ['Build', 'Build from the specs', 'Specialist agents build flows, UI and accessibility checks against the spec, in parallel.', 'a'],
+      ['Review', 'Review and iterate', 'I push back on what they make. It goes back to build as many times as it needs to.', 's'],
+      ['Collaborate', 'Push to GitHub', 'It goes up as a pull request so engineering and product can weigh in where they already work.', 't'],
+      ['Ship', 'Finalize and ship', 'Fold in the team’s feedback, merge, and push it live. Then the next round starts.', 's'],
+    ];
+    const K = N.length, R = 42;
+    const ang = (k) => (-90 + k * 360 / K) * Math.PI / 180;
+    const xy = (k, r = R) => [50 + r * Math.cos(ang(k)), 50 + r * Math.sin(ang(k))];
+    const nodes = N.map(([lbl], k) => {
+      const p = document.createElement('i'), l = document.createElement('span');
+      p.className = 'c6-pt'; l.className = 'c6-lbl'; l.textContent = lbl;
+      const [x, y] = xy(k), [lx, ly] = xy(k, 52);
+      p.style.left = x + '%'; p.style.top = y + '%'; l.style.left = lx + '%'; l.style.top = ly + '%';
+      ring.append(p, l); return [p, l];
+    });
+    // the "iterate" loop: a small arc inside the ring from Review back to Build
+    const [bx, by] = xy(3, 33), [rx, ry] = xy(4, 33);
+    iter.setAttribute('d', `M ${rx} ${ry} Q ${(bx + rx) / 2 - 9} ${(by + ry) / 2 - 2} ${bx} ${by}`);
+    let turns = 0;
+    const show = (k) => {
+      nodes.forEach((pair, j) => pair.forEach((n) => { n.classList.toggle('on', j === k); n.classList.toggle('past', j < k); }));
+      document.getElementById('c6n').innerHTML = `<b>0${k + 1}</b> / 07`;
+      panes.forEach((p, j) => p.classList.toggle('on', j === k));
+      document.getElementById('c6who').innerHTML = WHO[N[k][3]]; document.getElementById('c6h').textContent = N[k][1]; document.getElementById('c6p').textContent = N[k][2];
+      arc.style.strokeDashoffset = 100 - k * 100 / K;
+    };
+    const reset = () => {
+      stickies.forEach((s) => s.classList.remove('on')); tree.forEach((t) => t.classList.remove('on')); untype(code); agReset(ag);
+      pin.classList.remove('on'); verdict.className = 'verdict'; verdict.textContent = 'reviewing…';
+      cms.forEach((c) => c.classList.remove('on')); ck.className = 'ck'; ck.textContent = 'checks running…'; prTag.textContent = 'open'; live.classList.remove('on');
+    };
+    show(0);
+    player(sec, async (w) => {
+      reset(); show(0); await w(500);
+      for (const s of stickies) { s.classList.add('on'); await w(450); }
+      await w(1300);
+      show(1); await w(400); for (const t of tree) { t.classList.add('on'); await w(260); } await w(1300);
+      show(2); await w(500); await type(code, w, 230); await w(1100);
+      show(3); await w(400); await agRun(ag, w, 850, 180); await w(400);
+      // review: send it back once, then approve
+      show(4); await w(700); pin.classList.add('on'); await w(900); verdict.className = 'verdict back'; verdict.textContent = 'sent back ↺'; iter.classList.add('on'); await w(1100);
+      show(3); agReset(ag); iter.classList.remove('on'); pin.classList.remove('on'); verdict.className = 'verdict'; verdict.textContent = 'reviewing…';
+      await w(300); await agRun(ag, w, 550, 120); await w(300);
+      show(4); await w(1000); verdict.className = 'verdict ok'; verdict.textContent = 'approved ✓'; await w(1100);
+      show(5); await w(600); for (const c of cms) { c.classList.add('on'); await w(900); } ck.className = 'ck on'; ck.textContent = '✓ checks passed'; prTag.textContent = 'approved'; await w(1200);
+      show(6); await w(700); live.classList.add('on'); await w(2600);
+      turns++;
+    }, { still: () => { show(6); live.classList.add('on'); } });
+  })();
+
+  /* ═════════ D — shared cycle + artifacts ═════════ */
+  const CY = [
+    ['Discover', 'Dive into the pain points', 'Talk to the people who are stuck. Sit with the mess until the real problem shows up.', 's'],
+    ['Context', 'Hand it off as context', 'Everything I learned goes into the team repo: pain points, interviews, constraints. That’s what the agents read.', 's'],
+    ['Spec', 'Specs from the context', 'Agents draft specs straight from the repo, so nothing gets lost in translation. I edit them.', 'a'],
+    ['Build', 'Build from the specs', 'Specialist agents build flows, UI and accessibility checks against the spec, in parallel.', 'a'],
+    ['Review', 'Review and iterate', 'I push back on what they make. It goes back to build as many times as it needs to.', 's'],
+    ['Collaborate', 'Push to GitHub', 'It goes up as a pull request so engineering and product can weigh in where they already work.', 't'],
+    ['Ship', 'Finalize and ship', 'Fold in the team’s feedback, merge, and push it live. Then the next round starts.', 's'],
+  ];
+  const WHO = { s: '<i class="av s">S</i>me', a: '<i class="av a">AI</i>agents', t: '<i class="av t">T</i>the team' };
+  const ART = [
+    () => '<div class="x-stk"><span style="left:0;top:4px;background:var(--sticky1);transform:rotate(-4deg)">"I wait days for access"</span><span style="right:0;top:14px;background:var(--sticky2);transform:rotate(3deg)">No audit trail</span><span style="left:25%;top:70px;background:var(--sticky3);transform:rotate(-1deg)">IT is the bottleneck</span></div>',
+    () => '<div class="x-tree"><div class="dir">team-repo/</div><div>&nbsp;└ context/</div><div>&nbsp;&nbsp;&nbsp;├ pain-points.md</div><div>&nbsp;&nbsp;&nbsp;├ interviews.md</div><div>&nbsp;&nbsp;&nbsp;└ constraints.md</div><div class="ai">&nbsp;&nbsp;→ agents read this</div></div>',
+    () => '<div class="m-code typed x-code"><span class="ln k">specs/team-setup.md</span>\n<span class="ln h">## from context</span>\n<span class="ln">- self-serve invites</span>\n<span class="ln">- roles + approvals</span>\n<span class="ln">- audit trail</span></div>',
+    () => '<div class="x-agwrap"><div class="ag"><div><i></i>Flows<small>idle</small></div><div><i></i>UI<small>idle</small></div><div><i></i>Accessibility<small>idle</small></div></div></div>',
+    () => '<div class="x-rev"><div class="m-screen"><div class="bar"><i></i><i></i><i></i></div><div class="bd"><div class="ln t"></div><div class="row"><div class="av" style="background:var(--border2)"></div><div class="ln" style="width:50%"></div><span class="pill">admin</span></div><div class="btn" style="width:50px"></div></div></div><div class="pin"><i class="av s">S</i><span>too many steps</span></div><div class="verdict">reviewing…</div></div>',
+    () => '<div class="x-pr"><div class="top">⑂ #42 team setup<em>approved</em></div><div class="cm"><i class="av t">E</i>eng: "reuse the role picker?"</div><div class="cm"><i class="av" style="background:#14b8a6">P</i>pm: "ship behind a flag"</div><div class="ck">✓ checks passed</div></div>',
+    () => '<div class="x-ship"><span class="merge">merged → main</span><span class="live">shipped ✓</span></div>',
+  ];
+  // plays a stage's artifact; review takes a flag for round 1 (sent back) vs round 2 (approved)
+  const animArt = async (el, k, w, round = 2) => {
+    if (k === 2) { const c = el.querySelector('.typed'); untype(c); await type(c, w, 200); }
+    if (k === 3) { const a = el.querySelector('.ag'); agReset(a); await agRun(a, w, round === 1 ? 800 : 500, 150); }
+    if (k === 4) { const v = el.querySelector('.verdict'); v.className = 'verdict'; v.textContent = 'reviewing…'; await w(1100); v.className = 'verdict ' + (round === 1 ? 'back' : 'ok'); v.textContent = round === 1 ? 'sent back ↺' : 'approved ✓'; }
+  };
+  const setCopy = (p, k) => {
+    document.getElementById(p + 'n').innerHTML = `<b>0${k + 1}</b> / 07`;
+    document.getElementById(p + 'who').innerHTML = WHO[CY[k][3]];
+    document.getElementById(p + 'h').textContent = CY[k][1]; document.getElementById(p + 'p').textContent = CY[k][2];
+  };
+  // the path through the cycle, including one trip back from review to build
+  const PATH = [[0], [1], [2], [3, 1], [4, 1], [3, 2], [4, 2], [5], [6]];
+
+  /* D1 */
+  (() => {
+    const sec = document.getElementById('d1'), track = document.getElementById('d1track'), fill = track.querySelector('.fill'), stage = document.getElementById('d1stage');
+    const X = (k) => 4 + k * (92 / 6);
+    const stops = CY.map(([lbl], k) => { const d = document.createElement('div'); d.className = 'd1-stop'; d.style.left = X(k) + '%'; d.innerHTML = `<i></i><span>${lbl}</span>`; track.appendChild(d); return d; });
+    const loop = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); loop.classList.add('d1-loop');
+    loop.style.left = X(3) + '%'; loop.style.width = (X(4) - X(3)) + '%';
+    loop.setAttribute('viewBox', '0 0 100 52'); loop.setAttribute('preserveAspectRatio', 'none');
+    loop.innerHTML = '<path d="M100 48 C 100 6, 0 6, 0 48" vector-effect="non-scaling-stroke"/>';
+    track.appendChild(loop);
+    const lbl = document.createElement('div'); lbl.style.cssText = `position:absolute;top:-2px;left:${(X(3) + X(4)) / 2}%;transform:translateX(-50%);font:500 10px var(--mono);color:var(--text3);transition:color .3s`; lbl.textContent = 'iterate'; track.appendChild(lbl);
+    const panes = ART.map((f) => { const p = document.createElement('div'); p.className = 'd-pane'; p.innerHTML = f(); stage.appendChild(p); return p; });
+    const show = (k) => {
+      stops.forEach((s, j) => { s.classList.toggle('on', j === k); s.classList.toggle('past', j < k); });
+      panes.forEach((p, j) => p.classList.toggle('on', j === k)); fill.style.width = (X(k) - 0) + '%'; setCopy('d1', k);
+    };
+    const loopOn = (on) => { loop.classList.toggle('on', on); lbl.style.color = on ? 'var(--me)' : ''; };
+    show(0);
+    player(sec, async (w) => {
+      for (const [k, round] of PATH) {
+        show(k); await w(500); await animArt(panes[k], k, w, round);
+        if (k === 4 && round === 1) { loopOn(true); await w(1200); loopOn(false); } else await w(1700);
+      }
+      await w(1500);
+    }, { still: () => show(6) });
+  })();
+
+  /* D2 */
+  (() => {
+    const sec = document.getElementById('d2'), deck = document.getElementById('d2deck'), dots = document.getElementById('d2dots');
+    CY.forEach(() => dots.appendChild(document.createElement('i')));
+    let pile = [];
+    const place = () => {
+      const n = pile.length;
+      pile.forEach((c, j) => {
+        const depth = n - 1 - j;
+        c.style.zIndex = j;
+        c.style.transform = `translateY(${-depth * 14}px) scale(${1 - depth * .05})`;
+        c.classList.toggle('back', depth > 0);
+        c.style.opacity = depth > 3 ? 0 : 1 - depth * .18;
+        c.style.filter = depth ? `brightness(${1 - depth * .08})` : '';
+      });
+    };
+    const add = (k, round) => {
+      const c = document.createElement('div'); c.className = 'd2-card';
+      c.innerHTML = `<header><b>0${k + 1}</b>${CY[k][0]}${round === 2 && (k === 3 || k === 4) ? ' · round 2' : ''}${WHO[CY[k][3]].replace(/(<\/i>).*/, '$1')}</header><div class="d2-bd">${ART[k]()}</div>`;
+      c.style.transform = 'translate(60px, 40px) rotate(4deg)'; c.style.opacity = 0;
+      deck.appendChild(c); pile.push(c); void c.offsetWidth; place();
+      [...dots.children].forEach((d, j) => { d.classList.toggle('on', j === k); d.classList.toggle('past', j < k); });
+      setCopy('d2', k); return c;
+    };
+    player(sec, async (w) => {
+      pile.forEach((c) => c.remove()); pile = [];
+      for (const [k, round] of PATH) { const c = add(k, round); await w(650); await animArt(c, k, w, round); await w(1500); }
+      await w(1600);
+    }, { still: () => add(6, 2) });
+  })();
+
+  /* D3 */
+  (() => {
+    const sec = document.getElementById('d3'), host = document.getElementById('d3rows'), st = document.getElementById('d3st');
+    // [lane shape, message, who, stage tag, tag style]
+    const R = [
+      ['main', 'discover: pain points from user interviews', 's', 'Discover'],
+      ['main', 'context: add <code>pain-points.md</code>, <code>interviews.md</code>, <code>constraints.md</code>', 's', 'Context'],
+      ['fork', 'spec: draft <code>team-setup.md</code> from context', 'a', 'Spec'],
+      ['feat', 'build: flows, ui, a11y checks', 'a', 'Build'],
+      ['feat', 'review: "too many steps" · changes requested', 's', 'Review', 'back'],
+      ['feat', 'build: collapse setup into one screen', 'a', 'Build'],
+      ['feat', 'review: approved', 's', 'Review', 'ok'],
+      ['feat', 'PR #42 · eng + pm comments addressed', 't', 'Collaborate'],
+      ['merge', 'merge feature/team-setup → main', 's', 'Ship', 'ok'],
+    ];
+    const col = { s: 'var(--me)', a: 'var(--ai)', t: '#f59e0b' };
+    const svg = (shape, who) => {
+      const dotX = shape === 'main' || shape === 'merge' ? 18 : 44, c = col[who];
+      let g = '<line class="m" x1="18" y1="0" x2="18" y2="54"/>';
+      if (shape === 'fork') g += '<path class="f" d="M18 6 C18 24, 44 16, 44 27 L44 54"/>';
+      if (shape === 'feat') g += '<line class="f" x1="44" y1="0" x2="44" y2="54"/>';
+      if (shape === 'merge') g += '<path class="f" d="M44 0 C44 14, 18 14, 18 27"/>';
+      return `<svg viewBox="0 0 64 54">${g}<circle class="dot" cx="${dotX}" cy="27" r="${shape === 'merge' ? 7 : 5.5}" stroke="${c}"${shape === 'merge' ? ' style="fill:' + c + '"' : ''}/></svg>`;
+    };
+    const rows = R.map(([shape, msg, who, tag, cls]) => {
+      const r = document.createElement('div'); r.className = 'd3-row';
+      r.innerHTML = `${svg(shape, who)}<div class="d3-msg"><b>${msg}</b><span>${WHO[who]}</span></div><span class="d3-tag ${cls || ''}">${tag}</span>`;
+      host.appendChild(r); return r;
+    });
+    player(sec, async (w) => {
+      rows.forEach((r) => r.classList.remove('on', 'head')); st.className = 'st'; st.textContent = 'in progress';
+      await w(600);
+      for (const r of rows) { rows.forEach((x) => x.classList.remove('head')); r.classList.add('on', 'head'); await w(1300); }
+      st.className = 'st ok'; st.textContent = '✓ merged · shipped'; await w(3500);
+    }, { still: () => { rows.forEach((r) => r.classList.add('on')); st.className = 'st ok'; st.textContent = '✓ merged · shipped'; } });
+  })();
+
+})();
+</script>
+</body>
+</html>

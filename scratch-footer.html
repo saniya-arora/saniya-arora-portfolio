@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scratch — Footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #09090b; --surface: #111113; --surface2: #18181b; --border: #27272a; --border2: #3f3f46;
+    --text: #fafafa; --text2: #a1a1aa; --text3: #71717a; --accent: #4ade80; --acc: 74, 222, 128;
+    --sans: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --max: 1060px; --pad: clamp(16px, 3vw, 32px); --r-lg: 14px;
+  }
+  [data-theme="light"] {
+    --bg: #fafafa; --surface: #fff; --surface2: #f4f4f5; --border: #e4e4e7; --border2: #d4d4d8;
+    --text: #09090b; --text2: #52525b; --text3: #a1a1aa; --accent: #16a34a; --acc: 22, 163, 74;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body { font-family: var(--sans); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+
+  .switcher { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 2px; padding: 4px; background: rgba(20,20,22,.88); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; font: 500 12px var(--mono); }
+  .switcher a, .switcher button { color: rgba(255,255,255,.6); padding: 6px 11px; border-radius: 999px; background: none; border: 0; cursor: pointer; font: inherit; white-space: nowrap; }
+  .switcher a:hover, .switcher button:hover { color: #fff; }
+  .switcher .sep { width: 1px; height: 16px; background: rgba(255,255,255,.15); margin: 0 4px; }
+  .idea { padding: 110px 0 90px; border-bottom: 1px dashed var(--border); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  .tag { display: inline-flex; gap: 8px; align-items: center; font: 500 11px var(--mono); color: var(--text3); margin-bottom: 28px; padding: 4px 10px; border: 1px dashed var(--border2); border-radius: 6px; }
+  .tag b { color: var(--accent); font-weight: 600; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font: 600 13px var(--sans); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }
+  .btn:hover { border-color: var(--border2); background: var(--surface2); }
+  .btn.pri { background: var(--text); color: var(--bg); border-color: transparent; }
+
+  /* the footer panel: dot canvas behind, contact card on top */
+  .ft { position: relative; height: 640px; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+  .ft canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ft-lbls { position: absolute; inset: 0; pointer-events: none; }
+  .ft-lbl { position: absolute; transform: translate(-50%, 0); font: 500 10.5px var(--mono); letter-spacing: .04em; color: var(--text3); white-space: nowrap; transition: color .2s; }
+  .ft-lbl.on { color: var(--text); }
+  .ft-card { position: absolute; left: 40px; top: 40px; width: min(440px, calc(100% - 80px)); padding: 28px 28px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: 0 30px 70px -30px rgba(0,0,0,.55); z-index: 2; }
+  .ft-label { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .ft-title { margin-top: 10px; font-size: clamp(24px, 2.8vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .ft-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .ft-note { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .ft-note label { display: block; font-size: 14px; font-weight: 600; }
+  .ft-note label small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; color: var(--text2); }
+  .ft-note textarea { display: block; width: 100%; margin-top: 12px; min-height: 76px; resize: vertical; padding: 11px 13px; font: 14px/1.5 var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; outline: none; }
+  .ft-note textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--acc), .15); }
+  .ft-note .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; font: 11px var(--mono); color: var(--text3); }
+  .ft-hint { position: absolute; right: 16px; bottom: 12px; font: 10.5px var(--mono); color: var(--text3); z-index: 1; }
+  @media (max-width: 760px) {
+    .ft { height: auto; padding: 16px 16px 360px; }
+    .ft-card { position: relative; left: 0; top: 0; width: 100%; padding: 22px 20px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="switcher">
+  <a href="#f1">F1</a><span class="sep"></span><a href="#f2">F2</a><span class="sep"></span><a href="#f3">F3</a><span class="sep"></span><a href="#f4">F4</a><span class="sep"></span><a href="#f5">F5</a><span class="sep"></span><a href="#f6">F6</a><span class="sep"></span><a href="#f7">F7</a><span class="sep"></span><a href="#f8">F8</a><span class="sep"></span><a href="#f9">F9</a>
+  <span class="sep"></span>
+  <button type="button" id="theme">light / dark</button>
+</nav>
+
+<section class="idea" id="f1"><div class="wrap"><div class="tag"><b>F1</b> New York skyline · windows light up building by building; your cursor switches on more</div><div class="ft" data-v="skyline"></div></div></section>
+<section class="idea" id="f2"><div class="wrap"><div class="tag"><b>F2</b> "hi" in dots · move through it to scatter the dots, they snap back into the letters</div><div class="ft" data-v="hi"></div></div></section>
+<section class="idea" id="f3"><div class="wrap"><div class="tag"><b>F3</b> Constellation · everything I've built as star clusters; hover one to see its name</div><div class="ft" data-v="stars"></div></div></section>
+<section class="idea" id="f4"><div class="wrap"><div class="tag"><b>F4</b> Dot waves · the grid ripples out from wherever you point (and drifts on its own)</div><div class="ft" data-v="waves"></div></div></section>
+<section class="idea" id="f5"><div class="wrap"><div class="tag"><b>F5</b> Subway map · how I work as a train line, with a side-projects branch; trains run on it</div><div class="ft" data-v="subway"></div></div></section>
+<section class="idea" id="f6"><div class="wrap"><div class="tag"><b>F6</b> My desk from above · laptop, coffee, sticky notes, headphones, a basketball</div><div class="ft" data-v="desk"></div></div></section>
+<section class="idea" id="f7"><div class="wrap"><div class="tag"><b>F7</b> Night sky · skyline under a starry sky; sending a note adds your own star</div><div class="ft" data-v="night"></div></div></section>
+<section class="idea" id="f8"><div class="wrap"><div class="tag"><b>F8</b> Building blocks · bricks stack into a tower as you arrive; knock one loose and it falls back</div><div class="ft" data-v="bricks"></div></div></section>
+<section class="idea" id="f9"><div class="wrap"><div class="tag"><b>F9</b> Bridge at sunset · a suspension bridge draws itself in over shimmering water</div><div class="ft" data-v="bridge"></div></div></section>
+
+<script>
+  const root = document.documentElement;
+  document.getElementById('theme').onclick = () => root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GAP = 8;
+  const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const W8 = (a) => `rgba(255,255,255,${a})`;
+
+  const CARD = `
+    <div class="ft-card">
+      <div class="ft-label">Say hi</div>
+      <p class="ft-title">Let's make something together.</p>
+      <div class="ft-links">
+        <a class="btn pri" href="mailto:saniyaaroraux@gmail.com">Email</a>
+        <a class="btn" href="Saniya-Arora-Resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+        <a class="btn" href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LinkedIn</a>
+      </div>
+      <form class="ft-note">
+        <label>Leave a note<small>Thoughts on this portfolio, a question, or just hello. I read every one.</small></label>
+        <textarea name="msg" placeholder="What's on your mind?" required></textarea>
+        <div class="row"><span>Opens in your email app</span><button class="btn" type="submit">Send note →</button></div>
+      </form>
+    </div>`;
+
+  /* ── shared skyline (F1, F7) ── */
+  const city = (api, seed, scale) => {
+    const R = rng(seed), b = [], maxH = api.narrow ? (api.rows - api.free.y) * .8 : api.rows * scale;
+    let c = -2;
+    while (c < api.cols + 2) {
+      const w = 4 + Math.floor(R() * 7), h = Math.max(6, Math.floor(maxH * (.28 + R() * .62)));
+      b.push({ x: c, w, h, step: R() < .3, spire: R() < .12 }); c += w + (R() < .35 ? 1 : 0);
+    }
+    const k = Math.floor(b.length * (api.narrow ? .5 : .7)); Object.assign(b[k], { h: Math.floor(maxH), step: true, spire: true, w: Math.max(b[k].w, 7) });
+    const win = [];
+    for (const B of b) for (let r = api.rows - B.h + 2; r < api.rows - 1; r += 2) for (let x = B.x + 1; x < B.x + B.w - 1; x += 2) win.push({ c: x, r, on: R() < .28, d: R() });
+    return { b, win };
+  };
+  const drawCity = (g, api, cty) => {
+    for (const B of cty.b) {
+      const top = api.rows - B.h;
+      g.fillStyle = W8(.16); g.fillRect(B.x, top, B.w, B.h);
+      g.fillStyle = W8(.45); g.fillRect(B.x, top, B.w, 1);
+      if (B.step) { g.fillStyle = W8(.3); g.fillRect(B.x + 1, top - 3, B.w - 2, 3); g.fillRect(B.x + Math.floor(B.w / 2) - 1, top - 5, 2, 2); }
+      if (B.spire) { g.fillStyle = W8(.75); g.fillRect(B.x + Math.floor(B.w / 2), top - (B.step ? 11 : 6), 1, B.step ? 6 : 6); }
+    }
+  };
+  const animWindows = (g, api, t, m, cty) => {
+    const S = api.state, R = S.r || (S.r = rng(7));
+    if (R() < .25) { const w = cty.win[Math.floor(R() * cty.win.length)]; if (w) w.on = !w.on; }
+    for (const w of cty.win) {
+      if (m && Math.hypot(w.c - m.c, w.r - m.r) < 5) w.on = true;
+      if (w.on && t > .4 + w.d * 1.2 + w.c / api.cols) { g.fillStyle = W8(.95); g.fillRect(w.c, w.r, 1, 1); }
+    }
+  };
+
+  /* ── the nine ── */
+  const V = {
+    skyline: {
+      hint: 'move across the city',
+      setup(api) { api.state.city = city(api, 11, .52); },
+      draw(g, api) { drawCity(g, api, api.state.city); },
+      anim(g, api, t, m) { animWindows(g, api, t, m, api.state.city); },
+    },
+
+    hi: {
+      hint: 'move through the letters', push: 3, R: 110,
+      draw(g, api) {
+        const f = api.free, size = Math.min(f.h * 1.05, f.w * .95);
+        g.fillStyle = W8(1); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = `800 ${size}px Inter, system-ui, sans-serif`;
+        g.fillText('hi', f.x + f.w / 2, f.y + f.h / 2 + size * .04);
+      },
+    },
+
+    stars: {
+      hint: 'hover a cluster',
+      setup(api) {
+        const f = api.free, P = [[.12, .22, 'Locksmith'], [.52, .1, 'WAVE'], [.86, .3, 'Digital Twin'], [.34, .52, 'Pantry'], [.74, .66, 'FinanceHQ'], [.18, .84, 'Between'], [.6, .9, 'This portfolio']];
+        api.state.p = P.map(([x, y, n]) => ({ c: f.x + x * f.w, r: f.y + y * f.h, n }));
+        api.state.e = [[0, 1], [1, 2], [0, 3], [3, 1], [3, 4], [2, 4], [3, 5], [5, 6], [4, 6]];
+        api.state.p.forEach((p) => p.el = api.label(p.n, p.c, p.r + 3.6));
+      },
+      draw(g, api) {
+        const { p, e } = api.state, R = rng(3);
+        g.strokeStyle = W8(.3); g.lineWidth = .5;
+        for (const [a, b] of e) { g.beginPath(); g.moveTo(p[a].c, p[a].r); g.lineTo(p[b].c, p[b].r); g.stroke(); }
+        for (const q of p) {
+          g.fillStyle = W8(1); g.beginPath(); g.arc(q.c, q.r, 1.4, 0, 7); g.fill();
+          g.fillStyle = W8(.5); for (let i = 0; i < 9; i++) { const a = R() * 7, d = 2.2 + R() * 2; g.fillRect(q.c + Math.cos(a) * d, q.r + Math.sin(a) * d, 1, 1); }
+        }
+      },
+      anim(g, api, t, m) {
+        const { p, e } = api.state;
+        // a signal travels the lines
+        const k = Math.floor(t / 1.4) % e.length, s = (t / 1.4) % 1, [a, b] = e[k];
+        g.fillStyle = W8(1); g.fillRect(p[a].c + (p[b].c - p[a].c) * s - .5, p[a].r + (p[b].r - p[a].r) * s - .5, 1.2, 1.2);
+        for (const q of p) {
+          const on = m && Math.hypot(q.c - m.c, q.r - m.r) < 7;
+          q.el.classList.toggle('on', !!on);
+          if (on) { g.strokeStyle = W8(.85); g.lineWidth = .9; g.beginPath(); g.arc(q.c, q.r, 4.2 + Math.sin(t * 5) * .5, 0, 7); g.stroke(); }
+        }
+      },
+    },
+
+    waves: {
+      hint: 'point anywhere',
+      anim(g, api, t, m) {
+        if (reduce) { const f = api.free; [8, 16, 24, 32].forEach((r, i) => { g.strokeStyle = W8(.9 - i * .2); g.lineWidth = 1.8; g.beginPath(); g.arc(f.x + f.w * .5, f.y + f.h * .55, r, 0, 7); g.stroke(); }); return; }
+        const S = api.state; S.w = S.w || []; S.last = S.last || 0; S.auto = S.auto || 0;
+        if (m && t - S.last > .22) { S.w.push({ c: m.c, r: m.r, t }); S.last = t; }
+        if (!m && t - S.auto > 1.6) { const R = Math.random, f = api.free; S.w.push({ c: f.x + R() * f.w, r: f.y + R() * f.h, t }); S.auto = t; }
+        S.w = S.w.filter((w) => t - w.t < 3.2);
+        for (const w of S.w) { const age = t - w.t; g.strokeStyle = W8(Math.max(0, 1 - age / 3.2)); g.lineWidth = 1.8; g.beginPath(); g.arc(w.c, w.r, age * 16, 0, 7); g.stroke(); }
+      },
+    },
+
+    subway: {
+      hint: 'hover a stop',
+      setup(api) {
+        const f = api.free, P = (x, y) => [f.x + x * f.w, f.y + y * f.h];
+        api.state.main = [P(.02, .66), P(.2, .66), P(.34, .4), P(.6, .4), P(.74, .66), P(.96, .66)];
+        api.state.branch = [P(.6, .4), P(.74, .14), P(.96, .14)];
+        const st = [[api.state.main[0], 'Discover'], [api.state.main[1], 'Context'], [api.state.main[2], 'Spec'], [api.state.main[3], 'Build'], [api.state.main[4], 'Review'], [api.state.main[5], 'Ship'], [api.state.branch[1], 'Side projects'], [api.state.branch[2], 'Tools']];
+        api.state.st = st.map(([[c, r], n]) => ({ c, r, n, el: api.label(n, c, r + 2.6) }));
+        const len = (pts) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L; };
+        api.state.mL = len(api.state.main); api.state.bL = len(api.state.branch);
+      },
+      draw(g, api) {
+        const line = (pts, a) => { g.strokeStyle = W8(a); g.lineWidth = 1.9; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([c, r], i) => i ? g.lineTo(c, r) : g.moveTo(c, r)); g.stroke(); };
+        line(api.state.main, .75); line(api.state.branch, .45);
+        for (const s of api.state.st) { g.fillStyle = W8(1); g.beginPath(); g.arc(s.c, s.r, 1.5, 0, 7); g.fill(); }
+      },
+      anim(g, api, t, m) {
+        const at = (pts, L, d) => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const k = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; };
+        const train = (pts, L, d) => { g.fillStyle = W8(1); for (let j = 0; j < 4; j++) { const [c, r] = at(pts, L, Math.max(0, d - j * 1.1)); g.fillRect(c - .7, r - .7, 1.4, 1.4); } };
+        const mt = api.state.mL.at(-1), bt = api.state.bL.at(-1);
+        train(api.state.main, api.state.mL, (t * 9) % mt);
+        const b = (t * 6) % (bt * 2); train(api.state.branch, api.state.bL, b < bt ? b : bt * 2 - b);
+        for (const s of api.state.st) s.el.classList.toggle('on', !!(m && Math.hypot(s.c - m.c, s.r - m.r) < 5));
+      },
+    },
+
+    desk: {
+      hint: 'a little still life',
+      setup(api) { const f = api.free, s = Math.min(f.w / 70, f.h / 62); api.state.T = [f.x + f.w / 2 - 35 * s, f.y + f.h / 2 - 31 * s, s]; },
+      draw(g, api) {
+        const [x0, y0, s] = api.state.T; g.save(); g.translate(x0, y0); g.scale(s, s);
+        g.strokeStyle = W8(.22); g.lineWidth = .8; g.strokeRect(1, 1, 68, 60);                   // desk edge
+        g.strokeStyle = W8(.85); g.lineWidth = 1;
+        g.strokeRect(14, 10, 28, 17);                                                            // laptop screen
+        g.fillStyle = W8(.45); [[17, 13, 12], [17, 16, 18], [19, 19, 9], [19, 22, 14]].forEach(([x, y, w]) => g.fillRect(x, y, w, 1)); // code
+        g.strokeStyle = W8(.85); g.strokeRect(12, 28, 32, 17);                                   // laptop base
+        g.fillStyle = W8(.3); for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) g.fillRect(15 + c * 3, 31 + r * 2.4, 2, 1.2); // keys
+        g.strokeStyle = W8(.5); g.strokeRect(23, 39, 10, 4.5);                                   // trackpad
+        g.strokeStyle = W8(.85); g.beginPath(); g.arc(55, 16, 5, 0, 7); g.stroke();              // mug
+        g.fillStyle = W8(.45); g.beginPath(); g.arc(55, 16, 3.6, 0, 7); g.fill();
+        g.beginPath(); g.arc(61.5, 16, 2, -1.3, 1.3); g.stroke();
+        g.fillStyle = W8(.55); [[48, 32, .12], [56, 36, -.1], [52, 44, .05]].forEach(([x, y, a]) => { g.save(); g.translate(x, y); g.rotate(a); g.fillRect(-3.5, -3.5, 7, 7); g.restore(); }); // stickies
+        g.strokeStyle = W8(.7); g.lineWidth = 1.2; g.beginPath(); g.arc(9, 52, 6, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); // headphones
+        g.fillStyle = W8(.7); g.fillRect(2.5, 50, 3, 5); g.fillRect(12.5, 50, 3, 5);
+        g.strokeStyle = W8(.85); g.lineWidth = 1; g.beginPath(); g.arc(64, 56, 7, 0, 7); g.stroke(); // basketball
+        g.strokeStyle = W8(.5); g.beginPath(); g.moveTo(57, 56); g.lineTo(71, 56); g.moveTo(64, 49); g.lineTo(64, 63); g.moveTo(59, 51); g.quadraticCurveTo(63, 56, 59, 61); g.moveTo(69, 51); g.quadraticCurveTo(65, 56, 69, 61); g.stroke();
+        g.strokeStyle = W8(.6); g.lineWidth = .9; g.beginPath(); g.moveTo(26, 50); g.lineTo(40, 55); g.stroke(); // pen
+        g.restore();
+      },
+      anim(g, api, t) {
+        const [x0, y0, s] = api.state.T; g.save(); g.translate(x0, y0); g.scale(s, s);
+        if (Math.floor(t * 1.6) % 2) { g.fillStyle = W8(1); g.fillRect(34, 22, 1.4, 1.6); }     // blinking cursor
+        for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) {                               // steam
+          const p = ((t * .5 + i / 6 + k * .5) % 1), y = 11 - p * 10, x = 53 + k * 4 + Math.sin(p * 9 + t * 2 + k) * 1.4;
+          g.fillStyle = W8((1 - p) * .9); g.fillRect(x, y, 1, 1);
+        }
+        g.restore();
+      },
+    },
+
+    night: {
+      hint: 'send a note to add a star',
+      setup(api) {
+        api.state.city = city(api, 23, .36);
+        const R = rng(5), skyH = api.rows - (api.narrow ? (api.rows - api.free.y) * .8 : api.rows * .36) - 4;
+        api.state.sky = Array.from({ length: 70 }, () => ({ c: R() * api.cols, r: (api.narrow ? api.free.y : 0) + R() * (skyH - (api.narrow ? api.free.y : 0)), p: R() * 7, s: .6 + R() * 1.6 }));
+        api.state.mine = JSON.parse(localStorage.getItem('ft-stars') || '[]');
+        api.state.fly = [];
+      },
+      draw(g, api) { drawCity(g, api, api.state.city); },
+      anim(g, api, t, m) {
+        animWindows(g, api, t, m, api.state.city);
+        for (const s of api.state.sky) { g.fillStyle = W8(.2 + .3 * (.5 + .5 * Math.sin(t * s.s + s.p))); g.fillRect(s.c, s.r, 1, 1); }
+        const star = (c, r, a) => { g.fillStyle = W8(a); g.fillRect(c - .5, r - .5, 1, 1); g.fillStyle = W8(a * .55); g.fillRect(c - 1.5, r - .5, 3, 1); g.fillRect(c - .5, r - 1.5, 1, 3); };
+        for (const s of api.state.mine) star(s.c * api.cols, s.r * api.rows, .95);
+        api.state.fly = api.state.fly.filter((f) => {
+          const p = Math.min(1, (t - f.t) / 1.4), e = 1 - Math.pow(1 - p, 3);
+          star(f.c0 + (f.c1 - f.c0) * e, f.r0 + (f.r1 - f.r0) * e - Math.sin(p * Math.PI) * 6, 1);
+          if (p >= 1) { api.state.mine.push({ c: f.c1 / api.cols, r: f.r1 / api.rows }); localStorage.setItem('ft-stars', JSON.stringify(api.state.mine)); return false; }
+          return true;
+        });
+      },
+      onNote(api, btn) {
+        const R = Math.random, f = api.free;
+        api.state.fly.push({ t: api.now(), c0: btn.c, r0: btn.r, c1: (api.narrow ? .1 : .5) * api.cols + R() * api.cols * (api.narrow ? .8 : .45), r1: (api.narrow ? f.y + 2 : 3) + R() * (api.narrow ? 8 : api.rows * .3) });
+        return 1500;
+      },
+    },
+
+    bricks: {
+      hint: 'knock a brick loose',
+      setup(api) {
+        const f = api.free, bw = 6, bh = 3, gx = 1, gy = 1, n = Math.max(4, Math.floor(f.w * .8 / (bw + gx)));
+        const L = []; let row = 0, count = n;
+        while (count > 0 && (row + 1) * (bh + gy) < f.h * .92) {
+          const w = count * (bw + gx) - gx, x0 = f.x + (f.w - w) / 2 + (row % 2 ? (bw + gx) / 2 : 0) - (row % 2 ? (bw + gx) / 2 : 0);
+          for (let i = 0; i < count - (row % 2 ? 1 : 0); i++) L.push({ c: x0 + i * (bw + gx) + (row % 2 ? (bw + gx) / 2 : 0), r: f.y + f.h - (row + 1) * (bh + gy), w: bw, h: bh });
+          row++; if (row % 2 === 0) count -= 1;
+        }
+        L.forEach((b, i) => b.s = i * .07);
+        api.state.L = L;
+      },
+      draw(g, api) { const f = api.free; g.fillStyle = W8(.35); g.fillRect(f.x, f.y + f.h, f.w, 1); },
+      anim(g, api, t, m) {
+        for (const b of api.state.L) {
+          if (m && t - b.s > .6 && m.c > b.c && m.c < b.c + b.w && m.r > b.r && m.r < b.r + b.h) b.s = t + .05;
+          const p = Math.min(1, Math.max(0, (t - b.s) / .55)); if (p <= 0) continue;
+          const e = p < 1 ? p * p : 1, y = b.r - (1 - e) * (b.r + b.h + 2);
+          g.fillStyle = W8(.7); g.fillRect(b.c, y, b.w, b.h); g.fillStyle = W8(1); g.fillRect(b.c, y, b.w, 1);
+        }
+      },
+    },
+
+    bridge: {
+      hint: 'watch it draw in',
+      setup(api) {
+        const n = api.narrow, deck = n ? api.rows - 13 : api.rows * .7, A = n ? api.cols * .18 : api.cols * .56, B = n ? api.cols * .82 : api.cols * .9;
+        api.state.g = { deck, A, B, top: deck - (n ? (deck - api.free.y) * .75 : api.rows * .38), base: api.rows };
+      },
+      draw(g, api) {
+        const { deck, A, B } = api.state.g, sunC = (A + B) / 2, sunR = (B - A) * .32;
+        g.save(); g.beginPath(); g.rect(0, 0, api.cols, deck); g.clip();
+        for (let r = deck - sunR; r < deck; r += 1) { if ((r - deck) % 3 > -1.2 && r > deck - sunR * .55) continue; const w = Math.sqrt(Math.max(0, sunR * sunR - (deck - r) ** 2)); g.fillStyle = W8(.16); g.fillRect(sunC - w, r, w * 2, 1); }
+        g.restore();
+      },
+      anim(g, api, t) {
+        const { deck, A, B, top, base } = api.state.g, cols = api.cols, p = reduce ? 1 : Math.min(1, t / 2.4);
+        // water shimmer
+        for (let r = Math.ceil(deck + 3); r < base; r += 2) for (let c = 0; c < cols; c += 1) { const v = Math.sin(c * .45 + t * 1.6 + r * 1.7) * Math.sin(c * .13 - t * .7 + r); if (v > .55) { g.fillStyle = W8(.18 + (v - .55) * .9); g.fillRect(c, r, 1, 1); } }
+        g.save(); g.beginPath(); g.rect(0, 0, cols * p * 1.02, base); g.clip();
+        g.fillStyle = W8(.85); g.fillRect(0, deck, cols, 1.4);                                   // deck
+        const tower = (x) => { g.fillStyle = W8(.7); g.fillRect(x - 2.5, top, 5, base - top); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; [x - 1.2, x + .4].forEach((ax) => { g.fillRect(ax, top + 4, .9, (deck - top) * .45); }); g.globalCompositeOperation = 'source-over'; g.fillStyle = W8(1); g.fillRect(x - 3, top, 6, 1); };
+        tower(A); tower(B);
+        const sag = (deck - top) * .82;
+        g.strokeStyle = W8(.85); g.lineWidth = .9;
+        g.beginPath(); g.moveTo(-cols * .5, deck); g.quadraticCurveTo(A - (B - A) * .3, top + sag, A, top + 1); g.quadraticCurveTo((A + B) / 2, top + sag * 1.9, B, top + 1); g.quadraticCurveTo(B + (B - A) * .5, top + sag, cols + 4, deck - 2); g.stroke();
+        g.strokeStyle = W8(.32); g.lineWidth = .5;
+        for (let c = Math.floor(A) + 3; c < B - 2; c += 2) { const k = (c - A) / (B - A), yc = top + 1 + 2 * k * (1 - k) * (sag * 1.9 - 1); g.beginPath(); g.moveTo(c + .5, yc); g.lineTo(c + .5, deck); g.stroke(); }
+        for (const T of [A, B]) for (let i = 1; i <= 5; i++) { g.beginPath(); g.moveTo(T, top + 2); g.lineTo(T - i * 4, deck); g.moveTo(T, top + 2); g.lineTo(T + i * 4, deck); g.stroke(); }
+        g.restore();
+      },
+    },
+  };
+
+  /* ── engine: one dot field per panel, same dots/colours as the hero ── */
+  document.querySelectorAll('.ft').forEach((panel) => {
+    const v = V[panel.dataset.v];
+    panel.innerHTML = `<canvas aria-hidden="true"></canvas><div class="ft-lbls"></div>${CARD}<div class="ft-hint">${v.hint || ''}</div>`;
+    const cv = panel.querySelector('canvas'), ctx = cv.getContext('2d'), card = panel.querySelector('.ft-card'), lbls = panel.querySelector('.ft-lbls');
+    const S = document.createElement('canvas'), A = document.createElement('canvas');
+    const sx = S.getContext('2d', { willReadFrequently: true }), ax = A.getContext('2d', { willReadFrequently: true });
+    let W, H, cols, rows, N, hx, hy, x, y, vx, vy, e, base, dyn, lit, t0 = 0, started = false, vis = false, raf = 0, mouse = null, sweep = -1;
+    const api = { state: {}, now: () => (performance.now() - t0) / 1000,
+      label(text, c, r) { const d = document.createElement('div'); d.className = 'ft-lbl'; d.textContent = text; d.style.left = (c * GAP) + 'px'; d.style.top = (r * GAP) + 'px'; lbls.appendChild(d); return d; } };
+    const read = (g, arr) => { const d = g.getImageData(0, 0, cols, rows).data; for (let i = 0; i < N; i++) arr[i] = d[i * 4 + 3] / 255; };
+    const build = () => {
+      const pr = cv.getBoundingClientRect(); W = pr.width; H = pr.height;
+      const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / GAP); rows = Math.ceil(H / GAP); N = cols * rows;
+      [hx, hy, x, y, vx, vy, e, base, dyn, lit] = Array.from({ length: 10 }, () => new Float32Array(N));
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c; hx[i] = x[i] = c * GAP + GAP / 2; hy[i] = y[i] = r * GAP + GAP / 2; lit[i] = started && sweep < 0 ? 1 : 0; }
+      const cr = card.getBoundingClientRect(), narrow = W < 700;
+      Object.assign(api, { cols, rows, narrow, free: narrow
+        ? { x: 2, y: Math.ceil((cr.bottom - pr.top) / GAP) + 3, w: cols - 4, h: rows - Math.ceil((cr.bottom - pr.top) / GAP) - 6 }
+        : (() => { const x0 = Math.ceil((cr.right - pr.left) / GAP) + 4; return { x: x0, y: 5, w: cols - x0 - 4, h: rows - 10 }; })() });
+      S.width = A.width = cols; S.height = A.height = rows;
+      lbls.innerHTML = ''; api.state = {};
+      v.setup && v.setup(api);
+      sx.clearRect(0, 0, cols, rows); v.draw && v.draw(sx, api); read(sx, base);
+    };
+    const paint = () => {
+      ctx.clearRect(0, 0, W, H);
+      const P = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      for (let i = 0; i < N; i++) { const q = e[i], l = q < .12 ? 0 : q < .4 ? 1 : q < .7 ? 2 : 3, r = (.6 + q * 2.6) * GAP / 8; P[l].moveTo(x[i] + r, y[i]); P[l].arc(x[i], y[i], r, 0, Math.PI * 2); }
+      const a = getComputedStyle(root).getPropertyValue('--acc').trim(), light = root.dataset.theme === 'light';
+      [light ? '#dedee2' : '#232327', `rgba(${a},.35)`, `rgba(${a},.65)`, `rgb(${a})`].forEach((c, i) => { ctx.fillStyle = c; ctx.fill(P[i]); });
+    };
+    const frame = (now) => {
+      const t = (now - t0) / 1000, m = mouse && { c: mouse.x / GAP, r: mouse.y / GAP };
+      if (v.anim) { ax.clearRect(0, 0, cols, rows); v.anim(ax, api, reduce ? 99 : t, m); read(ax, dyn); }
+      if (sweep >= 0) { sweep += 1.8; for (let i = 0; i < N; i++) if (!lit[i] && (i % cols) + Math.floor(i / cols) * .6 < sweep) { lit[i] = 1; e[i] = Math.max(e[i], .55 + Math.random() * .4); } if (sweep > cols + rows) sweep = -1; }
+      const push = v.push || 1.2, RR = v.R || 80;
+      for (let i = 0; i < N; i++) {
+        const tg = Math.max(lit[i] ? base[i] : 0, dyn[i]);
+        if (mouse) { const dx = x[i] - mouse.x, dy = y[i] - mouse.y, d2 = dx * dx + dy * dy; if (d2 < RR * RR && d2 > .01) { const d = Math.sqrt(d2), f = 1 - d / RR; vx[i] += dx / d * f * push; vy[i] += dy / d * f * push; e[i] = Math.max(e[i], tg + f * .35); } }
+        e[i] = reduce ? tg : e[i] + (tg - e[i]) * (tg > e[i] ? .25 : .06);
+        vx[i] += (hx[i] - x[i]) * .08; vy[i] += (hy[i] - y[i]) * .08; vx[i] *= .78; vy[i] *= .78; x[i] += vx[i]; y[i] += vy[i];
+      }
+      paint();
+      raf = vis && !reduce ? requestAnimationFrame(frame) : 0;
+    };
+    const start = () => { if (!raf && vis) raf = requestAnimationFrame(frame); };
+    build(); paint();
+    new ResizeObserver(() => { build(); if (started) { lit.fill(1); } if (!raf) frame(performance.now()); }).observe(panel);
+    new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    new IntersectionObserver(([en]) => {
+      vis = en.isIntersecting;
+      if (vis && !started) { started = true; t0 = performance.now(); if (reduce) { lit.fill(1); frame(performance.now()); return; } sweep = 0; }
+      start();
+    }, { threshold: .3 }).observe(panel);
+    panel.addEventListener('pointermove', (ev) => { const r = cv.getBoundingClientRect(); mouse = { x: ev.clientX - r.left, y: ev.clientY - r.top }; });
+    panel.addEventListener('pointerleave', () => { mouse = null; });
+    panel.querySelector('.ft-note').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const msg = ev.target.msg.value.trim(); if (!msg) return;
+      const go = () => { location.href = 'mailto:saniyaaroraux@gmail.com?subject=' + encodeURIComponent('A note from your portfolio') + '&body=' + encodeURIComponent(msg); };
+      if (v.onNote) { const b = ev.submitter.getBoundingClientRect(), pr = cv.getBoundingClientRect(); setTimeout(go, v.onNote(api, { c: (b.left + b.width / 2 - pr.left) / GAP, r: (b.top - pr.top) / GAP })); if (reduce) frame(performance.now()); }
+      else go();
+    });
+  });
+</script>
+</body>
+</html>
