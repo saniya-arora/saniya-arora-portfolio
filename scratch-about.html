@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scratch — About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #09090b; --surface: #111113; --surface2: #18181b; --border: #27272a; --border2: #3f3f46;
+    --text: #fafafa; --text2: #a1a1aa; --text3: #71717a; --accent: #4ade80; --accent-dim: rgba(74,222,128,.1);
+    --sans: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --max: 1060px; --pad: clamp(16px, 3vw, 32px); --r-lg: 14px; --ease: cubic-bezier(.2,.7,.1,1);
+    --shadow: 0 24px 60px -24px rgba(0,0,0,.7);
+  }
+  [data-theme="light"] {
+    --bg: #fafafa; --surface: #fff; --surface2: #f4f4f5; --border: #e4e4e7; --border2: #d4d4d8;
+    --text: #09090b; --text2: #52525b; --text3: #a1a1aa; --accent: #16a34a; --accent-dim: rgba(22,163,74,.08);
+    --shadow: 0 24px 50px -28px rgba(0,0,0,.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body { font-family: var(--sans); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+
+  .switcher { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 2px; padding: 4px; background: rgba(20,20,22,.88); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; font: 500 12px var(--mono); }
+  .switcher a, .switcher button { color: rgba(255,255,255,.6); padding: 6px 11px; border-radius: 999px; background: none; border: 0; cursor: pointer; font: inherit; white-space: nowrap; }
+  .switcher a:hover, .switcher button:hover { color: #fff; }
+  .switcher .sep { width: 1px; height: 16px; background: rgba(255,255,255,.15); margin: 0 4px; }
+
+  .idea { padding: 110px 0 100px; border-bottom: 1px dashed var(--border); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  .tag { display: inline-flex; gap: 8px; align-items: center; font: 500 11px var(--mono); color: var(--text3); margin-bottom: 28px; padding: 4px 10px; border: 1px dashed var(--border2); border-radius: 6px; }
+  .tag b { color: var(--accent); font-weight: 600; }
+  .label { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-bottom: 32px; }
+  p { line-height: 1.7; }
+  .ph { outline: 1px dashed #f59e0b; outline-offset: 2px; color: #f59e0b !important; }
+  .photo { display: grid; place-items: center; text-align: center; border: 1px dashed var(--border2); border-radius: var(--r-lg); background: repeating-linear-gradient(45deg, var(--surface2) 0 10px, var(--surface) 10px 20px); color: var(--text3); font: 500 11px var(--mono); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border2); font: 500 13px var(--sans); color: var(--text); transition: border-color .2s, background .2s; }
+  .btn:hover { border-color: var(--text3); }
+  .btn.pri { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .pods { display: grid; gap: 7px; }
+  .pods span { white-space: nowrap; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; color: var(--text); }
+  .pods.hob i { width: 26px; height: 26px; border-radius: 5px; flex: none; display: grid; place-items: center; font-style: normal; font-size: 14px; background: var(--surface2); box-shadow: 0 0 0 1px var(--border); }
+  .pods img { width: 26px; height: 26px; border-radius: 5px; flex: none; box-shadow: 0 0 0 1px var(--border); }
+
+  /* ───── A1 · README ───── */
+  .a1 { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+  .a1 .bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface2); font: 500 12px var(--mono); color: var(--text2); }
+  .a1 .bar svg { width: 14px; height: 14px; color: var(--text3); }
+  .a1 .bar span { margin-left: auto; color: var(--text3); font-size: 11px; }
+  .a1 .md { padding: 34px 40px 40px; display: grid; grid-template-columns: 1fr 260px; gap: 48px; }
+  .a1 h3 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .a1 h4 { font-size: 15px; font-weight: 600; margin: 26px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .a1 h4 code { font: 500 13px var(--mono); color: var(--accent); }
+  .a1 p { color: var(--text2); font-size: 14.5px; }
+  .a1 p + p { margin-top: 12px; }
+  .a1 ul { display: grid; gap: 8px; }
+  .a1 li { color: var(--text2); font-size: 14px; display: flex; gap: 10px; }
+  .a1 li::before { content: '-'; color: var(--text3); font-family: var(--mono); }
+  .a1 blockquote { border-left: 3px solid var(--border2); padding: 2px 0 2px 14px; color: var(--text2); font-size: 15px; margin-bottom: 18px; }
+  .a1 aside { display: grid; gap: 20px; align-content: start; }
+  .a1 aside .photo { aspect-ratio: 4 / 3; }
+  .a1 aside dl { display: grid; gap: 12px; font-size: 13px; }
+  .a1 aside dt { font: 500 11px var(--mono); color: var(--text3); margin-bottom: 2px; }
+  .a1 aside dd { color: var(--text); }
+  .a1 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .a1 .chips span { font: 500 11px var(--mono); padding: 3px 9px; border-radius: 99px; background: var(--accent-dim); color: var(--accent); }
+
+  /* ───── A2 · editorial split ───── */
+  .a2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: start; }
+  .a2 .big { font-size: clamp(30px, 4.2vw, 50px); font-weight: 700; letter-spacing: -.035em; line-height: 1.08; }
+  .a2 .big span { color: var(--text3); }
+  .a2 .big em { font-style: normal; color: var(--accent); }
+  .a2 .photo { height: 180px; margin-top: 30px; }
+  .a2 .copy p { color: var(--text2); font-size: 15.5px; }
+  .a2 .copy p + p { margin-top: 16px; }
+  .a2 .facts { margin-top: 32px; display: grid; grid-template-columns: .9fr 1.25fr 1fr; border-top: 1px solid var(--border); }
+  .a2 .facts div { padding: 16px 14px 0 0; }
+  .a2 .facts small { display: block; font: 500 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+  .a2 .facts b { font-size: 14px; font-weight: 500; }
+  .a2 .facts div { padding-right: 18px; }
+  .a2-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .a2-tags span { font: 500 11px var(--mono); padding: 3px 9px; border-radius: 99px; background: var(--accent-dim); color: var(--accent); }
+  .a2-links { display: flex; gap: 10px; margin-top: 28px; }
+  .a2 .copy > p { font-size: 18px !important; color: var(--text) !important; line-height: 1.6; }
+  .a2 .topics { margin-top: 56px; grid-column: 1 / -1; display: grid; grid-template-columns: 200px 1fr; gap: 24px; border-top: 1px solid var(--border); padding-top: 24px; }
+  .a2 .topics h3 { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text3); padding-top: 4px; }
+  .a2 .topics ol { list-style: none; counter-reset: t; display: grid; }
+  .a2 .topics li { counter-increment: t; display: grid; grid-template-columns: 34px 1fr; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .a2 .topics li::before { content: "0" counter(t); font: 500 11px var(--mono); color: var(--text3); padding-top: 4px; }
+
+  /* ───── A3 · inspector ───── */
+  .a3 { display: grid; grid-template-columns: 1fr 340px; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+  .a3 .canvas { position: relative; padding: 40px; background: radial-gradient(circle, var(--border) 1px, transparent 1px) 0 0 / 18px 18px, var(--bg); display: grid; place-items: center; }
+  .a3 .frame { position: relative; width: min(100%, 440px); padding: 28px; background: var(--surface); border: 1.5px solid #3b82f6; border-radius: 4px; }
+  .a3 .frame::before { content: 'Saniya Arora'; position: absolute; top: -22px; left: -1px; font: 500 11px var(--sans); color: #3b82f6; }
+  .a3 .frame i { position: absolute; width: 7px; height: 7px; background: #fff; border: 1.5px solid #3b82f6; }
+  .a3 .frame i:nth-of-type(1) { top: -4px; left: -4px; } .a3 .frame i:nth-of-type(2) { top: -4px; right: -4px; } .a3 .frame i:nth-of-type(3) { bottom: -4px; left: -4px; } .a3 .frame i:nth-of-type(4) { bottom: -4px; right: -4px; }
+  .a3 .frame .photo { height: 150px; margin-bottom: 20px; }
+  .a3 .frame h3 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+  .a3 .frame p { color: var(--text2); font-size: 14px; }
+  .a3 .panel { border-left: 1px solid var(--border); font-size: 12px; }
+  .a3 .tabs { display: flex; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .a3 .tabs span:not(:first-child) { color: var(--text3); font-weight: 500; }
+  .a3 .grp { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .a3 .grp:last-child { border-bottom: 0; }
+  .a3 .grp h4 { font-size: 11.5px; font-weight: 600; margin-bottom: 10px; }
+  .a3 .row { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: center; padding: 4px 0; }
+  .a3 .row small { color: var(--text3); }
+  .a3 .val { padding: 5px 8px; border-radius: 5px; background: var(--surface2); color: var(--text); }
+  .a3 .tok { display: flex; flex-wrap: wrap; gap: 5px; }
+  .a3 .tok span { padding: 3px 8px; border-radius: 5px; background: var(--surface2); border: 1px solid var(--border); font: 11px var(--mono); }
+  .a3 .note { display: flex; gap: 8px; padding: 6px 0; color: var(--text2); line-height: 1.5; }
+  .a3 .note::before { content: ''; flex: none; width: 10px; height: 10px; margin-top: 3px; border-radius: 2px; background: #a855f7; }
+
+  /* ───── A4 · notes / essays ───── */
+  .a4 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; }
+  .a4 .intro p { color: var(--text2); font-size: 15.5px; }
+  .a4 .intro p + p { margin-top: 16px; }
+  .a4 .intro .lede { color: var(--text); font-size: 21px; font-weight: 600; letter-spacing: -.015em; line-height: 1.4; margin-bottom: 20px; }
+  .a4 .intro .links { display: flex; gap: 10px; margin-top: 28px; }
+  .a4 .notes { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+  .a4 .notes header { display: flex; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); font: 500 11px var(--mono); color: var(--text3); }
+  .a4 .notes header b { color: var(--text); font-weight: 600; }
+  .a4 .note { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--border); transition: background .2s; }
+  .a4 .note:last-child { border-bottom: 0; }
+  .a4 .note:hover { background: var(--surface2); }
+  .a4 .note b { display: block; font-size: 14.5px; font-weight: 500; margin-bottom: 3px; }
+  .a4 .note small { font-size: 12.5px; color: var(--text3); }
+  .a4 .st { font: 500 10px var(--mono); padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border2); color: var(--text3); white-space: nowrap; }
+
+  /* ───── A5 · ask me ───── */
+  .a5 { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
+  .a5 .who { display: grid; gap: 16px; position: sticky; top: 90px; }
+  .a5 .who .photo { aspect-ratio: 4 / 5; }
+  .a5 .who h3 { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+  .a5 .who p { color: var(--text2); font-size: 14px; }
+  .a5 .thread { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+  .a5 .thread header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface2); font: 500 11.5px var(--mono); color: var(--text3); }
+  .a5 .thread header i { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+  .a5 .thread header b { margin-left: 8px; color: var(--accent); font-weight: 500; }
+  .a5 .msgs { padding: 22px; display: grid; gap: 16px; }
+  .a5 .q { justify-self: end; max-width: 75%; padding: 9px 14px; border-radius: 14px 14px 4px 14px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500; }
+  .a5 .a { max-width: 88%; padding: 12px 16px; border-radius: 14px 14px 14px 4px; background: var(--surface2); border: 1px solid var(--border); color: var(--text2); font-size: 14.5px; line-height: 1.65; }
+  .a5 .a ul { display: grid; gap: 6px; margin-top: 4px; }
+  .a5 .a li { display: flex; gap: 10px; }
+  .a5 .a li::before { content: '→'; color: var(--accent); }
+  .a5 .a .row { display: flex; gap: 8px; margin-top: 10px; }
+
+  /* ───── A6 · one line + photo ───── */
+  .a6 { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: center; }
+  .a6 .photo { aspect-ratio: 4 / 5; }
+  .a6 .big { font-size: clamp(30px, 4.4vw, 54px); font-weight: 700; letter-spacing: -.035em; line-height: 1.06; }
+  .a6 .big span { color: var(--text3); }
+  .a6 .meta { margin-top: 24px; font: 500 12px var(--mono); color: var(--text3); display: flex; gap: 18px; flex-wrap: wrap; }
+  .a6 .meta b { color: var(--text); font-weight: 500; }
+
+  /* ───── A7 · three tiles ───── */
+  .a7 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .a7 div { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: 26px 24px; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .2s; }
+  .a7 div:hover { border-color: var(--border2); }
+  .a7 small { font: 500 11px var(--mono); color: var(--text3); }
+  .a7 b { font-size: 26px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+  .a7 div:last-child b { color: var(--accent); }
+  .a7 p { font-size: 13px; color: var(--text2); margin-top: 6px; line-height: 1.5; }
+
+  /* ───── A8 · one sentence ───── */
+  .a8 { font-size: clamp(24px, 3.2vw, 38px); font-weight: 600; letter-spacing: -.025em; line-height: 1.45; color: var(--text3); max-width: 900px; }
+  .a8 b { color: var(--text); font-weight: 600; border-bottom: 2px solid var(--border2); }
+  .a8 em { font-style: normal; color: var(--accent); }
+  .a8-links { display: flex; gap: 10px; margin-top: 32px; }
+
+  /* ───── A9 · business card ───── */
+  .a9 { display: grid; place-items: center; padding: 30px 0; }
+  .a9 .card { width: min(100%, 520px); aspect-ratio: 1.75; border-radius: 16px; border: 1px solid var(--border); background: radial-gradient(90% 120% at 100% 0%, var(--accent-dim), transparent 60%), var(--surface); box-shadow: var(--shadow); padding: 30px 32px; display: flex; flex-direction: column; justify-content: space-between; transform: rotate(-1.5deg); transition: transform .4s var(--ease); }
+  .a9 .card:hover { transform: rotate(0); }
+  .a9 .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .a9 h3 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .a9 .top small { font: 500 11px var(--mono); color: var(--text3); }
+  .a9 .role { color: var(--text2); font-size: 14px; margin-top: 4px; }
+  .a9 .line { font-size: 15px; font-weight: 500; }
+  .a9 .line em { font-style: normal; color: var(--accent); }
+  .a9 .bot { display: flex; justify-content: space-between; font: 500 11.5px var(--mono); color: var(--text3); }
+  .a9 .bot a:hover { color: var(--text); }
+
+  /* ───── A10 · photo + chips ───── */
+  .a10 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .a10 .photo { height: 300px; }
+  .a10 h3 { font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; margin-bottom: 22px; }
+  .a10 small { display: block; font: 500 11px var(--mono); color: var(--text3); margin-bottom: 10px; }
+  .a10 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .a10 .chips span { padding: 7px 13px; border-radius: 99px; border: 1px solid var(--border2); font-size: 13px; color: var(--text2); }
+
+  @media (max-width: 860px) {
+    .a6, .a10 { grid-template-columns: 1fr; gap: 24px; } .a6 .photo { aspect-ratio: auto; height: 200px; } .a10 .photo { height: 200px; }
+    .a7 { grid-template-columns: 1fr; } .a7 div { min-height: 0; gap: 18px; }
+  }
+
+  /* ───── A11 · the movie ───── */
+  .mv { --ink: #f4f1ea; --dim: rgba(244,241,234,.5); --hl: #4ade80; position: relative; background: #0b0b0c; color: var(--ink); border-radius: var(--r-lg); overflow: hidden; padding: 0 44px; }
+  .mv::before, .mv::after { content: ''; position: absolute; top: 0; bottom: 0; width: 22px; background: repeating-linear-gradient(to bottom, transparent 0 10px, #1f1f22 10px 22px, transparent 22px 34px); background-size: 10px 34px; background-repeat: repeat-y; background-position: center; }
+  .mv::before { left: 6px; } .mv::after { right: 6px; }
+  .mv-open { text-align: center; padding: 70px 0 40px; font: 500 11px var(--mono); letter-spacing: .3em; color: var(--dim); }
+  .mv-open b { display: block; margin-top: 10px; font: 700 13px var(--mono); letter-spacing: .4em; color: var(--ink); }
+  .scene { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; min-height: 420px; padding: 50px 30px; border-top: 1px solid #1c1c1f; }
+  .scene:nth-of-type(even) .mv-art { order: -1; }
+  .slate { font: 500 11px var(--mono); letter-spacing: .14em; color: var(--dim); margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
+  .slate i { font-style: normal; padding: 2px 7px; border: 1px solid #333; border-radius: 3px; color: var(--ink); }
+  .scene h3 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .scene h3 em { font-style: normal; color: var(--hl); }
+  .scene p { margin-top: 14px; font-size: 16px; color: var(--dim); line-height: 1.6; max-width: 34ch; }
+  .mv-art { display: grid; place-items: center; }
+  .mv-art svg { width: 100%; max-width: 340px; height: auto; overflow: visible; }
+  .mv-art svg .d { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mv-art svg .g { stroke: var(--hl); }
+  .mv-art svg text { font: 500 13px var(--mono); fill: var(--dim); }
+  .mv-photo { width: min(100%, 300px); aspect-ratio: 4 / 5; border: 1.5px solid #333; border-radius: 6px; display: grid; place-items: center; background: repeating-linear-gradient(45deg, #141416 0 10px, #0f0f11 10px 20px); font: 500 11px var(--mono); color: var(--dim); position: relative; }
+  .mv-photo svg { position: absolute; right: -60px; top: -34px; width: 120px; }
+  .mv-do { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 30px; }
+  .mv-do figure { display: grid; justify-items: center; gap: 8px; }
+  .mv-do svg { width: 90px; }
+  .mv-do figcaption { font: 500 12px var(--mono); color: var(--dim); }
+  .mv-pods { display: grid; gap: 12px; margin-top: 22px; }
+  .mv-pods span { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
+  .mv-pods img { width: 40px; height: 40px; border-radius: 7px; }
+  .mv-end { text-align: center; padding: 60px 0 70px; border-top: 1px solid #1c1c1f; }
+  .mv-end b { display: block; font: italic 700 40px Georgia, serif; letter-spacing: -.01em; }
+  .mv-end small { display: block; margin-top: 14px; font: 500 11px var(--mono); letter-spacing: .2em; color: var(--dim); }
+  .mv-end small a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  /* motion: text rises, drawings draw themselves as each scene rolls in */
+  .mv.js .scene .txt > * { opacity: 0; transform: translateY(14px); transition: opacity .7s, transform .8s var(--ease); }
+  .mv.js .scene.in .txt > * { opacity: 1; transform: none; }
+  .mv.js .scene.in .txt > :nth-child(2) { transition-delay: .12s; } .mv.js .scene.in .txt > :nth-child(3) { transition-delay: .24s; } .mv.js .scene.in .txt > :nth-child(4) { transition-delay: .36s; }
+  .mv.js .d { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s cubic-bezier(.6,.1,.2,1) .25s; }
+  .mv.js .scene.in .d { stroke-dashoffset: 0; }
+  .mv.js .mv-art text, .mv.js .mv-do figcaption, .mv.js .mv-photo { opacity: 0; transition: opacity .6s .9s; }
+  .mv.js .scene.in .mv-art text, .mv.js .scene.in .mv-do figcaption, .mv.js .scene.in .mv-photo { opacity: 1; }
+  .mv.js .scene.in .mv-photo { transition-delay: .1s; }
+  @media (prefers-reduced-motion: reduce) { .mv.js .scene .txt > *, .mv.js .d, .mv.js .mv-art text, .mv.js .mv-do figcaption, .mv.js .mv-photo { opacity: 1; transform: none; stroke-dashoffset: 0; transition: none; } }
+  @media (max-width: 860px) { .mv { padding: 0 30px; } .scene { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding: 40px 6px; } .scene:nth-of-type(even) .mv-art { order: 0; } .mv-photo svg { display: none; } }
+
+  /* shared by A12 + A13: the film look and the self-drawing lines */
+  .film { --ink: #f4f1ea; --dim: rgba(244,241,234,.55); --hl: #4ade80; background: #0b0b0c; color: var(--ink); border-radius: var(--r-lg); overflow: hidden; position: relative; }
+  .film svg { overflow: visible; }
+  .film svg .d { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .film svg .g { stroke: var(--hl); }
+  .film svg text { font: 500 11px var(--mono); fill: var(--dim); }
+  .film em { font-style: normal; color: var(--hl); }
+  .film .pp { display: flex; gap: 6px; margin-top: 2px; }
+  .film .pp img { width: 30px; height: 30px; border-radius: 6px; }
+  .film .drawn .d { animation: draw 1.4s cubic-bezier(.6,.1,.2,1) both; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  /* ───── A12 · the trailer: one screen, scenes play in sequence ───── */
+  .tr { aspect-ratio: 2.1; max-height: 460px; display: grid; grid-template-rows: 1fr auto; }
+  .tr::before, .tr::after { content: ''; position: absolute; left: 0; right: 0; height: 26px; background: #000; z-index: 2; }
+  .tr::before { top: 0; } .tr::after { bottom: 52px; display: none; }
+  .tr-stage { position: relative; }
+  .tr-sc { position: absolute; inset: 26px 0 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 30px; padding: 0 60px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .tr-sc.on { opacity: 1; pointer-events: auto; transition: opacity .5s .2s; }
+  .tr-sc svg { width: 100%; max-width: 300px; justify-self: center; }
+  .tr-sc .slate { font: 500 10.5px var(--mono); letter-spacing: .18em; color: var(--dim); margin-bottom: 14px; }
+  .tr-sc h3 { font-size: clamp(24px, 3vw, 38px); font-weight: 700; letter-spacing: -.03em; line-height: 1.12; }
+  .tr-sc p { margin-top: 12px; font-size: 14.5px; color: var(--dim); line-height: 1.55; max-width: 32ch; }
+  .tr-sc .pp { margin-top: 16px; } .tr-sc .pp img { width: 44px; height: 44px; border-radius: 8px; }
+  .tr-bar { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 18px; border-top: 1px solid #1f1f22; background: #0e0e10; position: relative; z-index: 3; }
+  .tr-play { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #333; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; }
+  .tr-play svg { width: 11px; height: 11px; fill: currentColor; }
+  .tr-ch { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .tr-ch button { background: none; border: 0; padding: 6px 0 0; cursor: pointer; text-align: left; font: 500 10px var(--mono); letter-spacing: .1em; color: var(--dim); }
+  .tr-ch button span { display: block; height: 3px; border-radius: 2px; background: #2a2a2e; margin-bottom: 6px; overflow: hidden; }
+  .tr-ch button span i { display: block; height: 100%; width: 0; background: var(--hl); }
+  .tr-ch button.done span i { width: 100%; }
+  .tr-ch button.on { color: var(--ink); }
+  .tr-ch button.on span i { animation: fill var(--dur) linear forwards; }
+  .tr.paused .tr-ch button.on span i { animation-play-state: paused; }
+  @keyframes fill { to { width: 100%; } }
+
+  /* ───── A13 · storyboard: all five frames on one strip ───── */
+  .sb { padding: 22px 34px 26px; }
+  .sb::before, .sb::after { content: ''; position: absolute; left: 0; right: 0; height: 12px; background: repeating-linear-gradient(to right, transparent 0 12px, #1f1f22 12px 24px); }
+  .sb::before { top: 5px; } .sb::after { bottom: 5px; }
+  .sb-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .sb-f { border: 1px solid #222; border-radius: 8px; background: #101012; padding: 14px 14px 16px; display: grid; grid-template-rows: 14px 120px auto; gap: 10px; align-content: start; transition: border-color .25s, transform .35s var(--ease); }
+  .sb-f:hover { border-color: #3a3a3e; transform: translateY(-3px); }
+  .sb-f .slate { white-space: nowrap; display: flex; justify-content: space-between; font: 500 9.5px var(--mono); letter-spacing: .14em; color: var(--dim); }
+  .sb-f .slate b { color: var(--ink); font-weight: 500; }
+  .sb-f .art { display: grid; place-items: center; background: #0b0b0c; border-radius: 5px; }
+  .sb-f svg { width: 92%; height: 100%; }
+  .sb-f h3 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+  .sb-f p { font-size: 12px; color: var(--dim); line-height: 1.5; margin-top: 4px; }
+  .sb.js .d { stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.6,.1,.2,1); }
+  .sb.js .sb-f.in .d { stroke-dashoffset: 0; }
+  .sb-end { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; font: 500 10.5px var(--mono); letter-spacing: .16em; color: var(--dim); }
+  .sb-end b { font: italic 700 22px Georgia, serif; letter-spacing: 0; color: var(--ink); }
+  .sb-end a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 860px) {
+    .tr { aspect-ratio: auto; } .tr-stage { height: 520px; } .tr-sc { grid-template-columns: 1fr; padding: 0 24px; gap: 10px; } .tr-sc svg { max-width: 200px; }
+    .tr-ch button { font-size: 0; } .sb-row { grid-template-columns: 1fr 1fr; } .sb { padding: 22px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .film .drawn .d { animation: none; } .tr-sc { transition: none; } }
+
+  /* ───── A14 · quiet storyboard: static, fewer words, more air ───── */
+  .sq2 { padding: 48px 48px 40px; }
+  .sq2::before, .sq2::after { content: ''; position: absolute; left: 0; right: 0; height: 12px; background: repeating-linear-gradient(to right, transparent 0 12px, #1f1f22 12px 24px); }
+  .sq2::before { top: 12px; } .sq2::after { bottom: 12px; }
+  .sq2-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .sq-f { display: grid; grid-template-rows: auto 150px auto; gap: 18px; align-content: start; }
+  .sq-f .slate { display: flex; gap: 10px; align-items: baseline; font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+  .sq-f .slate b { color: var(--ink); font-weight: 500; }
+  .sq-f .art { display: grid; place-items: center; border: 1px solid #222; border-radius: 8px; background: #101012; }
+  .sq-f svg { width: 84%; height: 84%; }
+  .sq-f h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
+  .sq-f .pp img { width: 32px; height: 32px; }
+  .sq2-end { display: flex; justify-content: space-between; align-items: baseline; margin-top: 40px; padding-top: 20px; border-top: 1px solid #1c1c1f; font: 500 10.5px var(--mono); letter-spacing: .16em; color: var(--dim); }
+  .sq2-end b { font: italic 700 22px Georgia, serif; letter-spacing: 0; color: var(--ink); }
+  .sq2-end a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 860px) { .sq2 { padding: 40px 22px 32px; } .sq2-row { grid-template-columns: 1fr 1fr; gap: 28px 18px; } .sq-f { grid-template-rows: auto 120px auto; } }
+
+  @media (max-width: 860px) {
+    .a1 .md { grid-template-columns: 1fr; padding: 24px; } .a1 aside { order: -1; } .a1 aside .photo { aspect-ratio: auto; height: 160px; }
+    .a2 { grid-template-columns: 1fr; gap: 32px; } .a2 .topics { grid-template-columns: 1fr; }
+    .a3 { grid-template-columns: 1fr; } .a3 .panel { border-left: 0; border-top: 1px solid var(--border); }
+    .a4 { grid-template-columns: 1fr; }
+    .a5 { grid-template-columns: 1fr; } .a5 .who { position: static; } .a5 .who .photo { aspect-ratio: auto; height: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="switcher">
+  <a href="#a1">A1</a><span class="sep"></span><a href="#a2">A2</a><span class="sep"></span><a href="#a3">A3</a><span class="sep"></span><a href="#a4">A4</a><span class="sep"></span><a href="#a5">A5</a><span class="sep"></span><a href="#a6">A6</a><span class="sep"></span><a href="#a7">A7</a><span class="sep"></span><a href="#a8">A8</a><span class="sep"></span><a href="#a9">A9</a><span class="sep"></span><a href="#a10">A10</a><span class="sep"></span><a href="#a11">A11</a><span class="sep"></span><a href="#a12">A12</a><span class="sep"></span><a href="#a13">A13</a><span class="sep"></span><a href="#a14">A14</a>
+  <span class="sep"></span>
+  <button type="button" id="theme">light / dark</button>
+</nav>
+
+<!-- ═════════ A1 ═════════ -->
+<section class="idea" id="a1"><div class="wrap">
+  <div class="tag"><b>A1</b> README.md · the About as a repo readme, matching the terminal and code feel of the rest of the page</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="a1">
+    <div class="bar">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"/></svg>
+      README.md<span>saniya / about</span>
+    </div>
+    <div class="md">
+      <div>
+        <h3>Hi, I'm Saniya 👋</h3>
+        <p>I love to build. At work, I figure out how agents and people work together. After hours, I make side projects, tools and workflows. AI is what lets me do both.</p>
+        <h4>## <code>thinking_about</code></h4>
+        <ul>
+          <li>Agent + human interaction</li>
+          <li>Modernizing platforms</li>
+          <li>Social, minus the parasocial</li>
+          <li>Tools that make work smoother</li>
+        </ul>
+      </div>
+      <aside>
+        <div class="photo">photo<br>(placeholder)</div>
+        <dl>
+          <div><dt>now</dt><dd>Capital One · New York</dd></div>
+          <div><dt>listening to</dt><dd><span class="pods"><span><img src="images/podcasts/huberman.jpg" alt="">Huberman Lab</span><span><img src="images/podcasts/lenny.jpg" alt="">Lenny's Podcast</span><span><img src="images/podcasts/rogan.jpg" alt="">Joe Rogan</span></span></dd></div>
+          <div><dt>off the clock</dt><dd class="chips"><span>running</span><span>cooking</span><span>basketball</span><span>junk art</span></dd></div>
+          <div><dt>say hi</dt><dd><a href="mailto:saniyaaroraux@gmail.com">Email</a> · <a href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LinkedIn</a></dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A2 ═════════ -->
+<section class="idea" id="a2"><div class="wrap">
+  <div class="tag"><b>A2</b> Editorial split · the one-liner gets big, bio on the right, the topics as a quiet numbered list</div>
+  <div class="label">About</div>
+  <div class="a2">
+    <div>
+      <p class="big">Hi, I'm Saniya.<br><em>I love to build.</em></p>
+      <div class="photo">photo (placeholder)</div>
+    </div>
+    <div class="copy">
+      <p>At work, I figure out how agents and people work together. After hours, I make side projects, tools and workflows. AI is what lets me do both.</p>
+      <div class="facts">
+        <div><small>Now</small><span class="pods hob"><span><img src="images/logos/capital-one.png" alt="" style="background:#fff">Capital One</span><span><i>🗽</i>New York</span></span></div>
+        <div><small>Listening to</small><span class="pods"><span><img src="images/podcasts/huberman.jpg" alt="">Huberman Lab</span><span><img src="images/podcasts/lenny.jpg" alt="">Lenny's Podcast</span><span><img src="images/podcasts/rogan.jpg" alt="">Joe Rogan</span></span></div>
+        <div><small>Off the clock</small><span class="pods hob"><span><i>🏃‍♀️</i>Running</span><span><i>🍳</i>Cooking</span><span><i>🏀</i>Basketball</span><span><i>🎨</i>Junk art</span></span></div>
+      </div>
+      <div class="a2-links"><a class="btn pri" href="mailto:saniyaaroraux@gmail.com">Email</a><a class="btn" href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LinkedIn</a></div>
+    </div>
+    <div class="topics">
+      <h3>Thinking about</h3>
+      <ol>
+        <li>Agent + human interaction</li>
+        <li>Modernizing platforms</li>
+        <li>Social, minus the parasocial</li>
+        <li>Tools that make work smoother</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A3 ═════════ -->
+<section class="idea" id="a3"><div class="wrap">
+  <div class="tag"><b>A3</b> Inspector · you, selected on a canvas, with a design-tool properties panel describing you</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="a3">
+    <div class="canvas">
+      <div class="frame"><i></i><i></i><i></i><i></i>
+        <div class="photo">photo (placeholder)</div>
+        <h3>Designer who codes. Builder who designs.</h3>
+        <p>I build at the intersection of code, canvas, and AI, on platform problems: identity systems, governance workflows, and trust surfaces that need to work at scale.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="tabs"><span>Design</span><span>Prototype</span><span>Inspect</span></div>
+      <div class="grp"><h4>Properties</h4>
+        <div class="row"><small>Role</small><span class="val">Product designer</span></div>
+        <div class="row"><small>Company</small><span class="val">Capital One</span></div>
+        <div class="row"><small>Location</small><span class="val">New York</span></div>
+        <div class="row"><small>Mode</small><span class="val">Human in the loop</span></div>
+      </div>
+      <div class="grp"><h4>Works in</h4><div class="tok"><span>code</span><span>canvas</span><span>AI</span><span>agents</span></div></div>
+      <div class="grp"><h4>Comments · thinking about</h4>
+        <div class="note">AI agents are reshaping the design-to-code pipeline</div>
+        <div class="note">Governance is a design problem, not just an engineering one</div>
+        <div class="note">Multi-agent design workflows that actually ship</div>
+        <div class="note">Design tools are code + canvas, not one or the other</div>
+        <div class="note">Executable constraints over design guidelines</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A4 ═════════ -->
+<section class="idea" id="a4"><div class="wrap">
+  <div class="tag"><b>A4</b> Bio + notebook · thought leadership as a list of notes you could open, each with a status</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="a4">
+    <div class="intro">
+      <p class="lede">Designer who codes. Builder who designs. Human in the loop.</p>
+      <p>I'm a product designer who builds at the intersection of code, canvas, and AI. I've spent my career on platform problems: identity systems, governance workflows, and trust surfaces that need to work at scale.</p>
+      <p>I don't just design screens. I design systems that ship, and I use AI to compress the distance between insight and artifact without losing intention.</p>
+      <div class="links"><a class="btn pri" href="mailto:saniyaaroraux@gmail.com">Email</a><a class="btn" href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LinkedIn</a></div>
+    </div>
+    <div class="notes">
+      <header><b>notes/</b><span>5 notes</span></header>
+      <div class="note"><div><b>AI agents are reshaping the design-to-code pipeline</b><small>What changes when specs become the source of truth.</small></div><span class="st ph">draft</span></div>
+      <div class="note"><div><b>Governance is a design problem</b><small>Not just an engineering one.</small></div><span class="st ph">draft</span></div>
+      <div class="note"><div><b>Multi-agent design workflows that actually ship</b><small>Lessons from WAVE.</small></div><span class="st ph">draft</span></div>
+      <div class="note"><div><b>Code + canvas, not one or the other</b><small>The future of design tools.</small></div><span class="st ph">draft</span></div>
+      <div class="note"><div><b>Executable constraints over design guidelines</b><small>Rules the system enforces, not ones people remember.</small></div><span class="st ph">draft</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A5 ═════════ -->
+<section class="idea" id="a5"><div class="wrap">
+  <div class="tag"><b>A5</b> Ask me · a short, fully visible Q&amp;A in the style of the hero's chat agent</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="a5">
+    <div class="who">
+      <div class="photo">photo (placeholder)</div>
+      <h3>Saniya Arora</h3>
+      <p>Product designer · Capital One · New York</p>
+      <div style="display:flex;gap:8px"><a class="btn pri" href="mailto:saniyaaroraux@gmail.com">Email</a><a class="btn" href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LinkedIn</a></div>
+    </div>
+    <div class="thread">
+      <header><i></i><i></i><i></i><b>● saniya.agent</b></header>
+      <div class="msgs">
+        <div class="q">So who are you?</div>
+        <div class="a">A product designer who builds at the intersection of code, canvas, and AI. Designer who codes, builder who designs, human in the loop.</div>
+        <div class="q">What do you work on?</div>
+        <div class="a">Platform problems: identity systems, governance workflows, and trust surfaces that need to work at scale. I don't just design screens. I design systems that ship.</div>
+        <div class="q">Where does AI come in?</div>
+        <div class="a">I use it to compress the distance between insight and artifact, without losing intention.</div>
+        <div class="q">What's on your mind lately?</div>
+        <div class="a"><ul>
+          <li>How AI agents are reshaping the design-to-code pipeline</li>
+          <li>Why governance is a design problem, not just an engineering one</li>
+          <li>Multi-agent design workflows that actually ship</li>
+          <li>Code + canvas, not one or the other</li>
+          <li>Executable constraints over design guidelines</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A6 ═════════ -->
+<section class="idea" id="a6"><div class="wrap">
+  <div class="tag"><b>A6</b> One line · a photo, the one-liner, three facts. That's it</div>
+  <div class="label">About</div>
+  <div class="a6">
+    <div class="photo">photo (placeholder)</div>
+    <div>
+      <p class="big">Designer who codes.<br><span>Builder who designs.</span></p>
+      <div class="meta"><span><b>Capital One</b></span><span>New York</span><span>code · canvas · AI</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A7 ═════════ -->
+<section class="idea" id="a7"><div class="wrap">
+  <div class="tag"><b>A7</b> Three tiles · the one-liner split into three, one short line under each</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="a7">
+    <div><small>01</small><span><b>Designer who codes.</b><p>I prototype in the real thing.</p></span></div>
+    <div><small>02</small><span><b>Builder who designs.</b><p>Systems that ship, not just screens.</p></span></div>
+    <div><small>03</small><span><b>Human in the loop.</b><p>AI does the legwork. I decide.</p></span></div>
+  </div>
+</div></section>
+
+<!-- ═════════ A8 ═════════ -->
+<section class="idea" id="a8"><div class="wrap">
+  <div class="tag"><b>A8</b> One sentence · the whole About in a single line, key words lit up</div>
+  <div class="label">About</div>
+  <p class="a8">I'm a <b>product designer</b> in <b>New York</b>, building <b>platforms</b> at <b>Capital One</b> with <em>code, canvas and AI</em>.</p>
+  <div class="a8-links"><a class="btn pri" href="mailto:saniyaaroraux@gmail.com">Email</a><a class="btn" href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LinkedIn</a></div>
+</div></section>
+
+<!-- ═════════ A9 ═════════ -->
+<section class="idea" id="a9"><div class="wrap">
+  <div class="tag"><b>A9</b> Business card · name, role, one line, contact. Straightens on hover</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="a9">
+    <div class="card">
+      <div class="top"><div><h3>Saniya Arora</h3><p class="role">Product designer · Capital One</p></div><small>NYC</small></div>
+      <p class="line">Designer who codes. Builder who designs. <em>Human in the loop.</em></p>
+      <div class="bot"><a href="mailto:saniyaaroraux@gmail.com">email</a><a href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">linkedin</a><span>code · canvas · AI</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A10 ═════════ -->
+<section class="idea" id="a10"><div class="wrap">
+  <div class="tag"><b>A10</b> Photo + chips · one line, then the five topics cut down to a few words each</div>
+  <div class="label">About</div>
+  <div class="a10">
+    <div class="photo">photo (placeholder)</div>
+    <div>
+      <h3>I design systems that ship, with code, canvas and AI.</h3>
+      <small>thinking about</small>
+      <div class="chips"><span>agents → code</span><span>governance is design</span><span>multi-agent workflows</span><span>code + canvas</span><span>executable constraints</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A11 ═════════ -->
+<section class="idea" id="a11"><div class="wrap">
+  <div class="tag"><b>A11</b> The movie · five scenes on a film strip; each one rolls in and its drawing draws itself as you scroll</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="mv" id="mv">
+    <div class="mv-open">A FILM ABOUT<b>SANIYA ARORA</b></div>
+
+    <div class="scene">
+      <div class="txt"><div class="slate"><i>01</i>THIS IS ME</div><h3>Hi, I'm Saniya.<br><em>I love to build.</em></h3><p>Product designer at Capital One, in New York.</p></div>
+      <div class="mv-art"><div class="mv-photo">photo (placeholder)
+        <svg viewBox="0 0 120 80"><path pathLength="1" class="d g" d="M96 26 C 78 12, 40 18, 22 54"/><path pathLength="1" class="d g" d="M12 42 L 22 55 L 35 47"/><text x="78" y="16">me!</text></svg>
+      </div></div>
+    </div>
+
+    <div class="scene">
+      <div class="txt"><div class="slate"><i>02</i>AT WORK</div><h3>How agents and people <em>work together.</em></h3><p>Agent experience patterns, modernizing platforms, and what the vision looks like.</p></div>
+      <div class="mv-art"><svg viewBox="0 0 340 200">
+        <circle pathLength="1" class="d" cx="62" cy="70" r="24"/><path pathLength="1" class="d" d="M22 160 C 22 118, 102 118, 102 160"/>
+        <rect pathLength="1" class="d" x="240" y="48" width="64" height="52" rx="12"/><path pathLength="1" class="d" d="M272 48 V 32"/><circle pathLength="1" class="d" cx="272" cy="28" r="4"/>
+        <circle pathLength="1" class="d g" cx="258" cy="74" r="5"/><circle pathLength="1" class="d g" cx="286" cy="74" r="5"/><path pathLength="1" class="d" d="M232 160 C 232 122, 312 122, 312 160"/>
+        <path pathLength="1" class="d g" d="M118 74 C 160 40, 190 40, 226 64"/><path pathLength="1" class="d g" d="M214 56 L 228 65 L 216 76"/>
+        <path pathLength="1" class="d g" d="M226 108 C 190 136, 160 136, 120 112"/><path pathLength="1" class="d g" d="M132 104 L 118 112 L 132 122"/>
+        <text x="40" y="190">human</text><text x="252" y="190">agent</text>
+      </svg></div>
+    </div>
+
+    <div class="scene">
+      <div class="txt"><div class="slate"><i>03</i>AFTER HOURS</div><h3>I keep <em>building.</em></h3><p>Side projects, tools and workflows. Social, minus the parasocial.</p></div>
+      <div class="mv-art"><svg viewBox="0 0 340 220">
+        <path pathLength="1" class="d" d="M78 70 H 262 V 170 H 78 Z"/><path pathLength="1" class="d" d="M50 186 H 290 L 274 170 H 66 Z"/>
+        <path pathLength="1" class="d g" d="M108 104 L 124 116 L 108 128"/><path pathLength="1" class="d g" d="M134 130 H 168"/>
+        <path pathLength="1" class="d" d="M292 18 A 26 26 0 1 0 318 52 A 20 20 0 1 1 292 18 Z"/>
+        <path pathLength="1" class="d" d="M220 26 V 40 M 213 33 H 227"/><path pathLength="1" class="d" d="M252 64 V 74 M 247 69 H 257"/>
+      </svg></div>
+    </div>
+
+    <div class="scene">
+      <div class="txt"><div class="slate"><i>04</i>OFF THE CLOCK</div><h3>Running, cooking, basketball and <em>junk art.</em></h3></div>
+      <div class="mv-art"><div class="mv-do">
+        <figure><svg viewBox="0 0 90 70"><path pathLength="1" class="d" d="M10 52 C 10 34, 26 30, 34 18 L 50 26 C 56 34, 70 36, 80 42 C 84 46, 82 54, 76 54 H 14 C 11 54, 10 53, 10 52 Z"/><path pathLength="1" class="d g" d="M10 62 H 80"/></svg><figcaption>running</figcaption></figure>
+        <figure><svg viewBox="0 0 90 70"><circle pathLength="1" class="d" cx="36" cy="40" r="24"/><path pathLength="1" class="d" d="M60 40 H 86"/><path pathLength="1" class="d g" d="M28 14 C 24 8, 32 6, 28 0 M 40 14 C 36 8, 44 6, 40 0"/></svg><figcaption>cooking</figcaption></figure>
+        <figure><svg viewBox="0 0 90 70"><circle pathLength="1" class="d" cx="45" cy="36" r="30"/><path pathLength="1" class="d" d="M15 36 H 75 M 45 6 V 66"/><path pathLength="1" class="d g" d="M24 14 C 36 26, 36 46, 24 58 M 66 14 C 54 26, 54 46, 66 58"/></svg><figcaption>basketball</figcaption></figure>
+        <figure><svg viewBox="0 0 90 70"><path pathLength="1" class="d" d="M14 14 L 40 8 L 44 32 L 18 38 Z"/><circle pathLength="1" class="d g" cx="60" cy="24" r="14"/><path pathLength="1" class="d" d="M30 62 L 46 40 L 62 62 Z"/><path pathLength="1" class="d g" d="M66 48 L 80 52 L 72 64"/></svg><figcaption>junk art</figcaption></figure>
+      </div></div>
+    </div>
+
+    <div class="scene">
+      <div class="txt"><div class="slate"><i>05</i>NOW LISTENING</div><h3>In my <em>ears.</em></h3>
+        <div class="mv-pods"><span><img src="images/podcasts/huberman.jpg" alt="">Huberman Lab</span><span><img src="images/podcasts/lenny.jpg" alt="">Lenny's Podcast</span><span><img src="images/podcasts/rogan.jpg" alt="">The Joe Rogan Experience</span></div></div>
+      <div class="mv-art"><svg viewBox="0 0 340 220">
+        <path pathLength="1" class="d" d="M90 150 V 110 C 90 50, 250 50, 250 110 V 150"/>
+        <rect pathLength="1" class="d" x="70" y="120" width="34" height="62" rx="12"/><rect pathLength="1" class="d" x="236" y="120" width="34" height="62" rx="12"/>
+        <path pathLength="1" class="d g" d="M150 140 V 160 M 162 128 V 172 M 174 136 V 164 M 186 122 V 178 M 198 140 V 160"/>
+      </svg></div>
+    </div>
+
+    <div class="mv-end"><b>fin.</b><small>SAY HI · <a href="mailto:saniyaaroraux@gmail.com">EMAIL</a> · <a href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LINKEDIN</a></small></div>
+  </div>
+</div></section>
+
+<!-- ═════════ A12 ═════════ -->
+<section class="idea" id="a12"><div class="wrap">
+  <div class="tag"><b>A12</b> The trailer · the movie in one screen; scenes play in turn, chapters underneath to jump around</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="film tr" id="tr">
+    <div class="tr-stage">
+      <div class="tr-sc on"><svg viewBox="0 0 200 150"><rect pathLength="1" class="d" x="62" y="14" width="76" height="96" rx="6"/><circle pathLength="1" class="d" cx="100" cy="50" r="14"/><path pathLength="1" class="d" d="M76 100 C 76 76, 124 76, 124 100"/><path pathLength="1" class="d g" d="M176 30 C 166 18, 150 20, 144 36"/><path pathLength="1" class="d g" d="M138 28 L 144 38 L 154 32"/><text x="160" y="16">me!</text></svg><div><div class="slate">SCENE 01 · THIS IS ME</div><h3>Hi, I'm Saniya. <em>I love to build.</em></h3><p>Product designer at Capital One, in New York.</p></div></div>
+      <div class="tr-sc"><svg viewBox="0 0 200 150"><circle pathLength="1" class="d" cx="44" cy="50" r="16"/><path pathLength="1" class="d" d="M18 112 C 18 82, 70 82, 70 112"/><rect pathLength="1" class="d" x="134" y="34" width="44" height="36" rx="9"/><path pathLength="1" class="d" d="M156 34 V 24"/><circle pathLength="1" class="d g" cx="146" cy="52" r="3.5"/><circle pathLength="1" class="d g" cx="166" cy="52" r="3.5"/><path pathLength="1" class="d" d="M130 112 C 130 86, 182 86, 182 112"/><path pathLength="1" class="d g" d="M78 52 C 98 34, 112 34, 128 46"/><path pathLength="1" class="d g" d="M120 40 L 129 47 L 121 54"/><path pathLength="1" class="d g" d="M128 76 C 112 90, 98 90, 80 80"/><path pathLength="1" class="d g" d="M88 74 L 79 80 L 87 88"/></svg><div><div class="slate">SCENE 02 · AT WORK</div><h3>How agents and people <em>work together.</em></h3><p>Agent experience patterns, modernizing platforms, the vision.</p></div></div>
+      <div class="tr-sc"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M44 52 H 156 V 112 H 44 Z"/><path pathLength="1" class="d" d="M26 124 H 174 L 162 112 H 38 Z"/><path pathLength="1" class="d g" d="M62 74 L 72 82 L 62 90"/><path pathLength="1" class="d g" d="M80 92 H 102"/><path pathLength="1" class="d" d="M168 14 A 16 16 0 1 0 184 36 A 12 12 0 1 1 168 14 Z"/><path pathLength="1" class="d" d="M134 22 V 32 M 129 27 H 139"/></svg><div><div class="slate">SCENE 03 · AFTER HOURS</div><h3>I keep <em>building.</em></h3><p>Side projects, tools and workflows. Social, minus the parasocial.</p></div></div>
+      <div class="tr-sc"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M14 62 C 14 50, 24 48, 28 40 L 38 44 C 42 50, 50 52, 58 56 C 61 58, 60 64, 56 64 H 16 C 15 64, 14 63, 14 62 Z"/><circle pathLength="1" class="d" cx="132" cy="50" r="18"/><path pathLength="1" class="d" d="M150 50 H 172"/><path pathLength="1" class="d g" d="M126 26 C 122 20, 130 18, 126 12 M 138 26 C 134 20, 142 18, 138 12"/><circle pathLength="1" class="d" cx="40" cy="112" r="22"/><path pathLength="1" class="d" d="M18 112 H 62 M 40 90 V 134"/><path pathLength="1" class="d g" d="M26 96 C 34 104, 34 120, 26 128 M 54 96 C 46 104, 46 120, 54 128"/><path pathLength="1" class="d" d="M112 96 L 132 92 L 135 110 L 115 114 Z"/><circle pathLength="1" class="d g" cx="152" cy="104" r="10"/><path pathLength="1" class="d" d="M122 136 L 134 120 L 146 136 Z"/></svg><div><div class="slate">SCENE 04 · OFF THE CLOCK</div><h3>Running, cooking, basketball, <em>junk art.</em></h3></div></div>
+      <div class="tr-sc"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M50 104 V 76 C 50 30, 150 30, 150 76 V 104"/><rect pathLength="1" class="d" x="38" y="84" width="24" height="44" rx="9"/><rect pathLength="1" class="d" x="138" y="84" width="24" height="44" rx="9"/><path pathLength="1" class="d g" d="M86 98 V 112 M 94 90 V 120 M 102 94 V 116 M 110 86 V 124 M 118 98 V 112"/></svg><div><div class="slate">SCENE 05 · NOW LISTENING</div><h3>In my <em>ears.</em></h3><span class="pp"><img src="images/podcasts/huberman.jpg" alt="Huberman Lab"><img src="images/podcasts/lenny.jpg" alt="Lenny's Podcast"><img src="images/podcasts/rogan.jpg" alt="The Joe Rogan Experience"></span></div></div>
+    </div>
+    <div class="tr-bar">
+      <button class="tr-play" type="button" aria-label="Pause"><svg viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg></button>
+      <div class="tr-ch"><button type="button"><span><i></i></span>THIS IS ME</button><button type="button"><span><i></i></span>AT WORK</button><button type="button"><span><i></i></span>AFTER HOURS</button><button type="button"><span><i></i></span>OFF THE CLOCK</button><button type="button"><span><i></i></span>NOW LISTENING</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ A13 ═════════ -->
+<section class="idea" id="a13"><div class="wrap">
+  <div class="tag"><b>A13</b> Storyboard · all five scenes side by side on one strip; drawings sketch themselves frame by frame</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="film sb" id="sb">
+    <div class="sb-row">
+      <div class="sb-f"><div class="slate"><b>01</b>THIS IS ME</div><div class="art"><svg viewBox="0 0 200 150"><rect pathLength="1" class="d" x="62" y="14" width="76" height="96" rx="6"/><circle pathLength="1" class="d" cx="100" cy="50" r="14"/><path pathLength="1" class="d" d="M76 100 C 76 76, 124 76, 124 100"/><path pathLength="1" class="d g" d="M176 30 C 166 18, 150 20, 144 36"/><path pathLength="1" class="d g" d="M138 28 L 144 38 L 154 32"/><text x="160" y="16">me!</text></svg></div><div><h3>Hi, I'm Saniya. <em>I love to build.</em></h3><p>Product designer at Capital One, in New York.</p></div></div>
+      <div class="sb-f"><div class="slate"><b>02</b>AT WORK</div><div class="art"><svg viewBox="0 0 200 150"><circle pathLength="1" class="d" cx="44" cy="50" r="16"/><path pathLength="1" class="d" d="M18 112 C 18 82, 70 82, 70 112"/><rect pathLength="1" class="d" x="134" y="34" width="44" height="36" rx="9"/><path pathLength="1" class="d" d="M156 34 V 24"/><circle pathLength="1" class="d g" cx="146" cy="52" r="3.5"/><circle pathLength="1" class="d g" cx="166" cy="52" r="3.5"/><path pathLength="1" class="d" d="M130 112 C 130 86, 182 86, 182 112"/><path pathLength="1" class="d g" d="M78 52 C 98 34, 112 34, 128 46"/><path pathLength="1" class="d g" d="M120 40 L 129 47 L 121 54"/><path pathLength="1" class="d g" d="M128 76 C 112 90, 98 90, 80 80"/><path pathLength="1" class="d g" d="M88 74 L 79 80 L 87 88"/></svg></div><div><h3>How agents and people <em>work together.</em></h3><p>Agent experience patterns, modernizing platforms, the vision.</p></div></div>
+      <div class="sb-f"><div class="slate"><b>03</b>AFTER HOURS</div><div class="art"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M44 52 H 156 V 112 H 44 Z"/><path pathLength="1" class="d" d="M26 124 H 174 L 162 112 H 38 Z"/><path pathLength="1" class="d g" d="M62 74 L 72 82 L 62 90"/><path pathLength="1" class="d g" d="M80 92 H 102"/><path pathLength="1" class="d" d="M168 14 A 16 16 0 1 0 184 36 A 12 12 0 1 1 168 14 Z"/><path pathLength="1" class="d" d="M134 22 V 32 M 129 27 H 139"/></svg></div><div><h3>I keep <em>building.</em></h3><p>Side projects, tools and workflows. Social, minus the parasocial.</p></div></div>
+      <div class="sb-f"><div class="slate"><b>04</b>OFF THE CLOCK</div><div class="art"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M14 62 C 14 50, 24 48, 28 40 L 38 44 C 42 50, 50 52, 58 56 C 61 58, 60 64, 56 64 H 16 C 15 64, 14 63, 14 62 Z"/><circle pathLength="1" class="d" cx="132" cy="50" r="18"/><path pathLength="1" class="d" d="M150 50 H 172"/><path pathLength="1" class="d g" d="M126 26 C 122 20, 130 18, 126 12 M 138 26 C 134 20, 142 18, 138 12"/><circle pathLength="1" class="d" cx="40" cy="112" r="22"/><path pathLength="1" class="d" d="M18 112 H 62 M 40 90 V 134"/><path pathLength="1" class="d g" d="M26 96 C 34 104, 34 120, 26 128 M 54 96 C 46 104, 46 120, 54 128"/><path pathLength="1" class="d" d="M112 96 L 132 92 L 135 110 L 115 114 Z"/><circle pathLength="1" class="d g" cx="152" cy="104" r="10"/><path pathLength="1" class="d" d="M122 136 L 134 120 L 146 136 Z"/></svg></div><div><h3>Running, cooking, basketball, <em>junk art.</em></h3></div></div>
+      <div class="sb-f"><div class="slate"><b>05</b>NOW LISTENING</div><div class="art"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M50 104 V 76 C 50 30, 150 30, 150 76 V 104"/><rect pathLength="1" class="d" x="38" y="84" width="24" height="44" rx="9"/><rect pathLength="1" class="d" x="138" y="84" width="24" height="44" rx="9"/><path pathLength="1" class="d g" d="M86 98 V 112 M 94 90 V 120 M 102 94 V 116 M 110 86 V 124 M 118 98 V 112"/></svg></div><div><h3>In my <em>ears.</em></h3><span class="pp"><img src="images/podcasts/huberman.jpg" alt="Huberman Lab"><img src="images/podcasts/lenny.jpg" alt="Lenny's Podcast"><img src="images/podcasts/rogan.jpg" alt="The Joe Rogan Experience"></span></div></div>
+    </div>
+    <div class="sb-end"><b>fin.</b><span>SAY HI · <a href="mailto:saniyaaroraux@gmail.com">EMAIL</a> · <a href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LINKEDIN</a></span></div>
+  </div>
+</div></section>
+
+<!-- ═════════ A14 ═════════ -->
+<section class="idea" id="a14"><div class="wrap">
+  <div class="tag"><b>A14</b> Quiet storyboard · A13 with one short line per frame, more air, and nothing moving</div>
+  <div class="label">About</div>
+  <h2>About me</h2>
+  <div class="film sq2">
+    <div class="sq2-row">
+      <div class="sq-f"><div class="slate"><b>01</b>This is me</div><div class="art"><svg viewBox="0 0 200 150"><rect pathLength="1" class="d" x="62" y="14" width="76" height="96" rx="6"/><circle pathLength="1" class="d" cx="100" cy="50" r="14"/><path pathLength="1" class="d" d="M76 100 C 76 76, 124 76, 124 100"/><path pathLength="1" class="d g" d="M176 30 C 166 18, 150 20, 144 36"/><path pathLength="1" class="d g" d="M138 28 L 144 38 L 154 32"/><text x="160" y="16">me!</text></svg></div><h3>Hi, I'm <em>Saniya.</em></h3></div>
+      <div class="sq-f"><div class="slate"><b>02</b>At work</div><div class="art"><svg viewBox="0 0 200 150"><circle pathLength="1" class="d" cx="44" cy="50" r="16"/><path pathLength="1" class="d" d="M18 112 C 18 82, 70 82, 70 112"/><rect pathLength="1" class="d" x="134" y="34" width="44" height="36" rx="9"/><path pathLength="1" class="d" d="M156 34 V 24"/><circle pathLength="1" class="d g" cx="146" cy="52" r="3.5"/><circle pathLength="1" class="d g" cx="166" cy="52" r="3.5"/><path pathLength="1" class="d" d="M130 112 C 130 86, 182 86, 182 112"/><path pathLength="1" class="d g" d="M78 52 C 98 34, 112 34, 128 46"/><path pathLength="1" class="d g" d="M120 40 L 129 47 L 121 54"/><path pathLength="1" class="d g" d="M128 76 C 112 90, 98 90, 80 80"/><path pathLength="1" class="d g" d="M88 74 L 79 80 L 87 88"/></svg></div><h3>Agents <em>+</em> people.</h3></div>
+      <div class="sq-f"><div class="slate"><b>03</b>After hours</div><div class="art"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M44 52 H 156 V 112 H 44 Z"/><path pathLength="1" class="d" d="M26 124 H 174 L 162 112 H 38 Z"/><path pathLength="1" class="d g" d="M62 74 L 72 82 L 62 90"/><path pathLength="1" class="d g" d="M80 92 H 102"/><path pathLength="1" class="d" d="M168 14 A 16 16 0 1 0 184 36 A 12 12 0 1 1 168 14 Z"/><path pathLength="1" class="d" d="M134 22 V 32 M 129 27 H 139"/></svg></div><h3>Still <em>building.</em></h3></div>
+      <div class="sq-f"><div class="slate"><b>04</b>Off the clock</div><div class="art"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M14 62 C 14 50, 24 48, 28 40 L 38 44 C 42 50, 50 52, 58 56 C 61 58, 60 64, 56 64 H 16 C 15 64, 14 63, 14 62 Z"/><circle pathLength="1" class="d" cx="132" cy="50" r="18"/><path pathLength="1" class="d" d="M150 50 H 172"/><path pathLength="1" class="d g" d="M126 26 C 122 20, 130 18, 126 12 M 138 26 C 134 20, 142 18, 138 12"/><circle pathLength="1" class="d" cx="40" cy="112" r="22"/><path pathLength="1" class="d" d="M18 112 H 62 M 40 90 V 134"/><path pathLength="1" class="d g" d="M26 96 C 34 104, 34 120, 26 128 M 54 96 C 46 104, 46 120, 54 128"/><path pathLength="1" class="d" d="M112 96 L 132 92 L 135 110 L 115 114 Z"/><circle pathLength="1" class="d g" cx="152" cy="104" r="10"/><path pathLength="1" class="d" d="M122 136 L 134 120 L 146 136 Z"/></svg></div><h3>Run. Cook. Hoop. <em>Junk art.</em></h3></div>
+      <div class="sq-f"><div class="slate"><b>05</b>Now listening</div><div class="art"><svg viewBox="0 0 200 150"><path pathLength="1" class="d" d="M50 104 V 76 C 50 30, 150 30, 150 76 V 104"/><rect pathLength="1" class="d" x="38" y="84" width="24" height="44" rx="9"/><rect pathLength="1" class="d" x="138" y="84" width="24" height="44" rx="9"/><path pathLength="1" class="d g" d="M86 98 V 112 M 94 90 V 120 M 102 94 V 116 M 110 86 V 124 M 118 98 V 112"/></svg></div><span class="pp"><img src="images/podcasts/huberman.jpg" alt="Huberman Lab"><img src="images/podcasts/lenny.jpg" alt="Lenny's Podcast"><img src="images/podcasts/rogan.jpg" alt="The Joe Rogan Experience"></span></div>
+    </div>
+    <div class="sq2-end"><b>fin.</b><span>SAY HI · <a href="mailto:saniyaaroraux@gmail.com">EMAIL</a> · <a href="https://www.linkedin.com/in/saniya-arora-20" target="_blank" rel="noreferrer">LINKEDIN</a></span></div>
+  </div>
+</div></section>
+
+<script>
+  const root = document.documentElement;
+  document.getElementById('theme').onclick = () => root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+
+  // A11: each scene rolls in once
+  (() => {
+    const mv = document.getElementById('mv'); if (!mv) return;
+    mv.classList.add('js');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .35 });
+    mv.querySelectorAll('.scene').forEach((sc) => io.observe(sc));
+  })();
+
+  const reduceMo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const redraw = (el) => { el.classList.remove('drawn'); void el.offsetWidth; el.classList.add('drawn'); };
+
+  // A12: trailer — each scene holds for DUR, chapters show progress; click a chapter to jump, button to pause
+  (() => {
+    const tr = document.getElementById('tr'); if (!tr) return;
+    const sc = tr.querySelectorAll('.tr-sc'), ch = tr.querySelectorAll('.tr-ch button'), play = tr.querySelector('.tr-play');
+    const DUR = 4200; tr.style.setProperty('--dur', DUR + 'ms');
+    let k = 0, t = null, paused = reduceMo, seen = false;
+    const PAUSE = '<svg viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>', PLAY = '<svg viewBox="0 0 12 12"><path d="M2 1 L11 6 L2 11 Z"/></svg>';
+    const show = (i) => {
+      k = i;
+      sc.forEach((x, j) => x.classList.toggle('on', j === i));
+      ch.forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('done', j < i); const f = b.querySelector('i'); f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; });
+      if (!reduceMo) redraw(sc[i]);
+      clearTimeout(t); if (!paused && seen) t = setTimeout(() => show((k + 1) % sc.length), DUR);
+    };
+    const setPaused = (p) => { paused = p; tr.classList.toggle('paused', p); play.innerHTML = p ? PLAY : PAUSE; play.setAttribute('aria-label', p ? 'Play' : 'Pause'); clearTimeout(t); if (!p) t = setTimeout(() => show((k + 1) % sc.length), DUR); };
+    ch.forEach((b, j) => b.onclick = () => show(j));
+    play.onclick = () => setPaused(!paused);
+    if (reduceMo) setPaused(true);
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; show(0); } }, { threshold: .4 }).observe(tr);
+  })();
+
+  // A13: storyboard — frames sketch themselves left to right when the strip comes into view
+  (() => {
+    const sb = document.getElementById('sb'); if (!sb || reduceMo) return;
+    const fr = sb.querySelectorAll('.sb-f');
+    sb.classList.add('js');
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+      fr.forEach((f, i) => setTimeout(() => f.classList.add('in'), i * 450));
+    }, { threshold: .4 }).observe(sb);
+  })();
+</script>
+</body>
+</html>

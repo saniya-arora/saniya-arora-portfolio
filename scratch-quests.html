@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scratch — Side Quests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg: #09090b; --surface: #111113; --surface2: #18181b; --border: #27272a; --border2: #3f3f46;
+    --text: #fafafa; --text2: #a1a1aa; --text3: #71717a; --accent: #4ade80; --accent-dim: rgba(74,222,128,.1);
+    --sans: 'Inter', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --max: 1060px; --pad: clamp(16px, 3vw, 32px); --r: 10px; --r-lg: 14px; --ease: cubic-bezier(.2,.7,.1,1);
+    --shadow: 0 24px 60px -24px rgba(0,0,0,.7);
+  }
+  [data-theme="light"] {
+    --bg: #fafafa; --surface: #fff; --surface2: #f4f4f5; --border: #e4e4e7; --border2: #d4d4d8;
+    --text: #09090b; --text2: #52525b; --text3: #a1a1aa; --accent: #16a34a; --accent-dim: rgba(22,163,74,.08);
+    --shadow: 0 24px 50px -28px rgba(0,0,0,.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body { font-family: var(--sans); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  img { display: block; }
+
+  .switcher { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 2px; padding: 4px; background: rgba(20,20,22,.88); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); border-radius: 999px; font: 500 12px var(--mono); }
+  .switcher a, .switcher button { color: rgba(255,255,255,.6); padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+  .switcher a:hover, .switcher button:hover { color: #fff; }
+  .switcher .sep { width: 1px; height: 16px; background: rgba(255,255,255,.15); margin: 0 4px; }
+
+  .idea { padding: 110px 0 100px; border-bottom: 1px dashed var(--border); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+  .tag { display: inline-flex; gap: 8px; align-items: center; font: 500 11px var(--mono); color: var(--text3); margin-bottom: 28px; padding: 4px 10px; border: 1px dashed var(--border2); border-radius: 6px; }
+  .tag b { color: var(--accent); font-weight: 600; }
+  .label { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-bottom: 36px; }
+  h3 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .muted { color: var(--text2); font-size: 14px; line-height: 1.6; }
+  .go { font: 500 12.5px var(--sans); color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+  .go i { font-style: normal; transition: transform .25s var(--ease); }
+  a:hover .go i, .go:hover i { transform: translateX(3px); }
+  .here { font: 500 11px var(--mono); color: var(--text3); }
+
+  /* shared frames */
+  .browser { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+  .browser .bar { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+  .browser .dots { display: flex; gap: 5px; } .browser .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+  .browser .url { flex: 1; max-width: 60%; margin: 0 auto; height: 18px; border-radius: 5px; background: var(--bg); color: var(--text3); font: 10.5px var(--mono); display: grid; place-items: center; white-space: nowrap; overflow: hidden; }
+  .browser img { width: 100%; }
+  .phone { border-radius: 26px; padding: 7px; background: #1c1c1f; box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.08); }
+  .phone img { width: 100%; border-radius: 20px; }
+  [data-theme="light"] .phone { background: #27272a; }
+
+  /* ───── Q1 · bento: Between tall, two browsers stacked ───── */
+  .q1 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; }
+  .q1 .cell { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; display: flex; flex-direction: column; transition: border-color .25s; }
+  .q1 .cell:hover { border-color: var(--border2); }
+  .q1 .stage { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 70% 0%, rgba(var(--t), .2), transparent 62%), var(--surface2); }
+  .q1 .tall { grid-row: span 2; }
+  .q1 .tall .stage { flex: 1; min-height: 380px; display: grid; place-items: center; padding: 34px 0 0; }
+  .q1 .tall .stage { padding: 0; place-items: end center; }
+  .q1 .tall .btw { width: 62%; margin-bottom: -18%; border-radius: 14px 14px 0 0; box-shadow: var(--shadow); transition: transform .5s var(--ease); }
+  .q1 .tall:hover .btw { transform: translateY(-3%); }
+  .q1 .wide .stage { height: 190px; }
+  .q1 .wide .browser { position: absolute; left: 8%; top: 14%; width: 100%; border-radius: 10px 0 0 0; transition: transform .5s var(--ease); }
+  .q1 .wide:hover .browser { transform: translate(-1.5%, -4%); }
+  .q1 .txt { padding: 18px 20px 20px; display: grid; gap: 6px; }
+  .q1 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+  /* ───── Q2 · quest log ───── */
+  .q2 { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+  .q2 .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); font: 500 11.5px var(--mono); color: var(--text3); }
+  .q2 .top b { color: var(--text); font-weight: 600; letter-spacing: .06em; }
+  .q2 .quest { display: grid; grid-template-columns: 26px 1fr 280px; gap: 18px; align-items: start; padding: 22px 20px; border-bottom: 1px solid var(--border); transition: background .2s; }
+  .q2 .quest:last-child { border-bottom: 0; }
+  .q2 .quest:hover { background: var(--surface2); }
+  .q2 .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--accent); display: grid; place-items: center; color: var(--accent); font: 700 11px var(--sans); align-self: start; margin-top: 2px; }
+  .q2 .box.open { border-color: var(--border2); color: var(--text3); }
+  .q2 .meta { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .q2 .pill { font: 500 10px var(--mono); padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border2); color: var(--text2); }
+  .q2 .pill.live { border-color: transparent; background: var(--accent-dim); color: var(--accent); }
+  .q2 .obj { font: 11px var(--mono); color: var(--text3); margin: 10px 0 0; }
+  .q2 .obj b { color: var(--text2); font-weight: 500; }
+  .q2 .thumb { height: 150px; border-radius: 10px; overflow: hidden; position: relative; border: 1px solid var(--border); background: radial-gradient(120% 90% at 70% 0%, rgba(var(--t), .22), transparent 62%), var(--surface2); }
+  .q2 .thumb > img { position: absolute; left: 10%; top: 12%; width: 110%; border-radius: 6px 0 0 0; box-shadow: var(--shadow); }
+  .q2 .thumb > img.btw { left: 50%; top: 10%; width: 40%; transform: translateX(-50%); border-radius: 8px 8px 0 0; }
+
+  /* ───── Q3 · the desk: three windows, side by side, overlapping ───── */
+  .q3 { position: relative; height: 470px; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: radial-gradient(70% 70% at 50% 0%, var(--accent-dim), transparent 70%), var(--surface); }
+  .q3 .win { position: absolute; display: block; transition: transform .45s var(--ease), z-index 0s; }
+  .q3 .win:hover { transform: translateY(-10px) !important; z-index: 5; }
+  .q3 .w-fin { left: 4%; top: 64px; width: 44%; transform: rotate(-2deg); }
+  .q3 .w-port { right: 4%; top: 52px; width: 44%; transform: rotate(2deg); }
+  .q3 .w-btw { left: 50%; top: 40px; width: 170px; margin-left: -85px; z-index: 3; }
+  .q3 .w-btw .btw { width: 100%; border-radius: 14px; box-shadow: var(--shadow); }
+  .q3 .cap { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); background: var(--surface); }
+  .q3 .cap a { padding: 16px 20px; display: grid; gap: 4px; border-right: 1px solid var(--border); transition: background .2s; }
+  .q3 .cap a:last-child { border-right: 0; }
+  .q3 .cap a:hover { background: var(--surface2); }
+  .q3 .cap small { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+
+  /* ───── Q4 · changelog rows ───── */
+  .q4 { display: grid; }
+  .q4 a { display: grid; grid-template-columns: 80px 1fr 200px; gap: 28px; align-items: center; padding: 22px 0; border-top: 1px solid var(--border); }
+  .q4 a:last-child { border-bottom: 1px solid var(--border); }
+  .q4 .yr { font: 500 11.5px var(--mono); color: var(--text3); display: grid; gap: 6px; }
+  .q4 .yr span { color: var(--accent); }
+  .q4 .yr span.dim { color: var(--text3); }
+  .q4 h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .q4 h3 i { font-style: normal; color: var(--text3); transition: transform .25s var(--ease), color .25s; }
+  .q4 a:hover h3 i { transform: translateX(4px); color: var(--accent); }
+  .q4 .pic { height: 112px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); position: relative; background: var(--surface2); transition: transform .4s var(--ease); }
+  .q4 a:hover .pic { transform: scale(1.03); }
+  .q4 .pic img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .q4 .pic.ph img { object-position: center 40%; }
+
+  /* ───── Q5 · one browser, three tabs ───── */
+  .q5 { display: grid; grid-template-columns: 1fr 300px; gap: 32px; align-items: center; }
+  .q5 .browser .bar { height: auto; padding: 8px 10px 0; align-items: flex-end; gap: 4px; }
+  .q5 .browser .dots { align-self: center; margin: 0 8px 8px 0; }
+  .q5 .tab { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px 8px 0 0; font: 500 12px var(--sans); color: var(--text3); border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; transition: color .2s, background .2s; }
+  .q5 .tab:hover { color: var(--text2); }
+  .q5 .tab.on { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .q5 .tab em { font-style: normal; width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; font-size: 10px; background: var(--surface2); border: 1px solid var(--border); }
+  .q5 .addr { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .q5 .addr span { flex: 1; height: 24px; border-radius: 6px; background: var(--surface2); font: 11.5px var(--mono); color: var(--text2); display: flex; align-items: center; padding: 0 10px; }
+  .q5 .view { position: relative; height: 380px; overflow: hidden; background: var(--surface2); }
+  .q5 .pane { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+  .q5 .pane.on { opacity: 1; }
+  .q5 .pane > img { width: 100%; }
+  .q5 .pane.ph { display: grid; place-items: center; background: #efede8; }
+  .q5 .pane.ph img { position: absolute; left: 50%; top: 5%; height: 112%; width: auto; transform: translateX(-50%); border-radius: 14px 14px 0 0; box-shadow: var(--shadow); }
+  .q5 .side { display: grid; gap: 14px; }
+  .q5 .side .n { font: 500 11px var(--mono); color: var(--text3); }
+
+  @media (max-width: 860px) {
+    .q1 { grid-template-columns: 1fr; } .q1 .tall { grid-row: auto; }
+    .q2 .quest { grid-template-columns: 26px 1fr; } .q2 .thumb { grid-column: 2; }
+    .q3 { height: auto; } .q3 .win { display: none; } .q3 .cap { position: static; grid-template-columns: 1fr; } .q3 .cap a { border-right: 0; border-bottom: 1px solid var(--border); }
+    .q4 a { grid-template-columns: 1fr; gap: 12px; } .q4 .pic { order: -1; height: 160px; }
+    .q5 { grid-template-columns: 1fr; } .q5 .view { height: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="switcher">
+  <a href="#q1">Q1</a><span class="sep"></span><a href="#q2">Q2</a><span class="sep"></span><a href="#q3">Q3</a><span class="sep"></span><a href="#q4">Q4</a><span class="sep"></span><a href="#q5">Q5</a>
+  <span class="sep"></span>
+  <button type="button" id="theme">light / dark</button>
+</nav>
+
+<!-- ═════════ Q1 ═════════ -->
+<section class="idea" id="q1"><div class="wrap">
+  <div class="tag"><b>Q1</b> Bento · Between gets a tall phone, the two web tools stack beside it</div>
+  <div class="label">Side quests</div>
+  <h2>Things I build on the side</h2>
+  <div class="q1">
+    <a class="cell tall" href="https://betweenai.netlify.app/" target="_blank" rel="noreferrer">
+      <div class="stage" style="--t:190,170,140"><img class="btw" src="images/between-shot.jpg" alt="Between welcome screen"></div>
+      <div class="txt">
+        <div class="row"><h3>Between</h3><span class="go">Visit <i>→</i></span></div>
+        <p class="muted">A private letter-sharing app for staying connected without the noise. No feeds, no followers. Just letters, at your own rhythm.</p>
+      </div>
+    </a>
+    <a class="cell wide" href="https://financehq.netlify.app/" target="_blank" rel="noreferrer">
+      <div class="stage" style="--t:96,165,250"><div class="browser"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">financehq.netlify.app</div></div><img src="images/financehq-shot.jpg" alt="FinanceHQ prompt builder"></div></div>
+      <div class="txt">
+        <div class="row"><h3>FinanceHQ</h3><span class="go">Try it <i>→</i></span></div>
+        <p class="muted">A prompt builder that turns messy spending into paste-ready financial coaching prompts for ChatGPT Projects.</p>
+      </div>
+    </a>
+    <div class="cell wide">
+      <div class="stage" style="--t:74,222,128"><div class="browser"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">saniya.design</div></div><img src="images/portfolio-shot.jpg" alt="This portfolio"></div></div>
+      <div class="txt">
+        <div class="row"><h3>This portfolio</h3><span class="here">you're here</span></div>
+        <p class="muted">Built with code, canvas and AI. Dark-first and editor-flavoured, practicing the workflow I preach.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ Q2 ═════════ -->
+<section class="idea" id="q2"><div class="wrap">
+  <div class="tag"><b>Q2</b> Quest log · leans into the name: each project is a quest with a status and an objective</div>
+  <div class="label">Side quests</div>
+  <h2>Things I build on the side</h2>
+  <div class="q2">
+    <div class="top"><b>QUEST LOG</b><span>3 active · 0 abandoned</span></div>
+    <a class="quest" href="https://betweenai.netlify.app/" target="_blank" rel="noreferrer">
+      <span class="box">✓</span>
+      <div>
+        <div class="meta"><h3>Between</h3><span class="pill live">● live</span></div>
+        <p class="muted">A private letter-sharing app for staying connected without the noise. No feeds, no followers.</p>
+        <p class="obj"><b>Objective:</b> keep in touch with the people who matter, on your own rhythm</p>
+        <p class="obj"><span class="go">Visit Between <i>→</i></span></p>
+      </div>
+      <div class="thumb" style="--t:190,170,140"><img class="btw" src="images/between-shot.jpg" alt=""></div>
+    </a>
+    <a class="quest" href="https://financehq.netlify.app/" target="_blank" rel="noreferrer">
+      <span class="box">✓</span>
+      <div>
+        <div class="meta"><h3>FinanceHQ</h3><span class="pill live">● live</span></div>
+        <p class="muted">A prompt builder that generates paste-ready financial coaching prompts for ChatGPT Projects.</p>
+        <p class="obj"><b>Objective:</b> turn messy spending data into organized insights</p>
+        <p class="obj"><span class="go">Try FinanceHQ <i>→</i></span></p>
+      </div>
+      <div class="thumb" style="--t:96,165,250"><img src="images/financehq-shot.jpg" alt=""></div>
+    </a>
+    <div class="quest">
+      <span class="box open">◐</span>
+      <div>
+        <div class="meta"><h3>This portfolio</h3><span class="pill">in progress</span></div>
+        <p class="muted">Built with code, canvas and AI. Dark-first, editor-flavoured, practicing the workflow I preach.</p>
+        <p class="obj"><b>Objective:</b> ship it · <span class="here">you're looking at it</span></p>
+      </div>
+      <div class="thumb" style="--t:74,222,128"><img src="images/portfolio-shot.jpg" alt=""></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ Q3 ═════════ -->
+<section class="idea" id="q3"><div class="wrap">
+  <div class="tag"><b>Q3</b> The desk · all three open at once, like windows on a screen; captions underneath</div>
+  <div class="label">Side quests</div>
+  <h2>Things I build on the side</h2>
+  <div class="q3">
+    <a class="win w-fin" href="https://financehq.netlify.app/" target="_blank" rel="noreferrer"><div class="browser"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">financehq.netlify.app</div></div><img src="images/financehq-shot.jpg" alt="FinanceHQ"></div></a>
+    <div class="win w-port"><div class="browser"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">saniya.design</div></div><img src="images/portfolio-shot.jpg" alt="This portfolio"></div></div>
+    <a class="win w-btw" href="https://betweenai.netlify.app/" target="_blank" rel="noreferrer"><img class="btw" src="images/between-shot.jpg" alt="Between"></a>
+    <div class="cap">
+      <a href="https://financehq.netlify.app/" target="_blank" rel="noreferrer"><h3>FinanceHQ</h3><small>Paste-ready financial coaching prompts for ChatGPT Projects.</small><span class="go">Try it <i>→</i></span></a>
+      <a href="https://betweenai.netlify.app/" target="_blank" rel="noreferrer"><h3>Between</h3><small>Private letter-sharing. No feeds, no followers.</small><span class="go">Visit <i>→</i></span></a>
+      <a href="#q3"><h3>This portfolio</h3><small>Code, canvas and AI. The workflow I preach.</small><span class="here">you're here</span></a>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ Q4 ═════════ -->
+<section class="idea" id="q4"><div class="wrap">
+  <div class="tag"><b>Q4</b> Changelog · quieter than Work on purpose: one row each, small picture on the right</div>
+  <div class="label">Side quests</div>
+  <h2>Things I build on the side</h2>
+  <div class="q4">
+    <a href="https://betweenai.netlify.app/" target="_blank" rel="noreferrer">
+      <div class="yr"><span>● live</span></div>
+      <div><h3>Between <i>↗</i></h3><p class="muted">A private letter-sharing app for staying connected without the noise. No feeds, no followers, just intentional letters with people you trust.</p></div>
+      <div class="pic ph"><img src="images/between-shot.jpg" alt=""></div>
+    </a>
+    <a href="https://financehq.netlify.app/" target="_blank" rel="noreferrer">
+      <div class="yr"><span>● live</span></div>
+      <div><h3>FinanceHQ <i>↗</i></h3><p class="muted">A prompt builder that generates structured, paste-ready financial coaching prompts for ChatGPT Projects.</p></div>
+      <div class="pic"><img src="images/financehq-shot.jpg" alt=""></div>
+    </a>
+    <a href="#q4">
+      <div class="yr"><span class="dim">you're here</span></div>
+      <div><h3>This portfolio <i>↺</i></h3><p class="muted">Built with code, canvas and AI. Dark-first, editor-flavoured, practicing the workflow I preach.</p></div>
+      <div class="pic"><img src="images/portfolio-shot.jpg" alt=""></div>
+    </a>
+  </div>
+</div></section>
+
+<!-- ═════════ Q5 ═════════ -->
+<section class="idea" id="q5"><div class="wrap">
+  <div class="tag"><b>Q5</b> One browser, three tabs · the web-app sibling of the Work terminal; click a tab to switch</div>
+  <div class="label">Side quests</div>
+  <h2>Things I build on the side</h2>
+  <div class="q5">
+    <div class="browser" id="q5b">
+      <div class="bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <button class="tab on" data-i="0"><em>✉</em>Between</button>
+        <button class="tab" data-i="1"><em>$</em>FinanceHQ</button>
+        <button class="tab" data-i="2"><em>◆</em>Portfolio</button>
+      </div>
+      <div class="addr"><span id="q5url">betweenai.netlify.app</span></div>
+      <div class="view">
+        <div class="pane ph on"><img src="images/between-shot.jpg" alt="Between"></div>
+        <div class="pane"><img src="images/financehq-shot.jpg" alt="FinanceHQ"></div>
+        <div class="pane"><img src="images/portfolio-shot.jpg" alt="This portfolio"></div>
+      </div>
+    </div>
+    <div class="side" id="q5side">
+      <div class="n">01 / 03</div>
+      <h3 style="font-size:22px">Between</h3>
+      <p class="muted">A private letter-sharing app for staying connected without the noise. No feeds, no followers.</p>
+      <a class="go" href="https://betweenai.netlify.app/" target="_blank" rel="noreferrer">Visit Between <i>→</i></a>
+    </div>
+  </div>
+</div></section>
+
+<script>
+  const root = document.documentElement;
+  document.getElementById('theme').onclick = () => root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+
+  // Q5: tabs switch the page and the caption
+  (() => {
+    const b = document.getElementById('q5b'), side = document.getElementById('q5side');
+    const tabs = b.querySelectorAll('.tab'), panes = b.querySelectorAll('.pane');
+    const D = [
+      ['betweenai.netlify.app', 'Between', 'A private letter-sharing app for staying connected without the noise. No feeds, no followers.', 'https://betweenai.netlify.app/', 'Visit Between'],
+      ['financehq.netlify.app', 'FinanceHQ', 'A prompt builder that turns messy spending into paste-ready financial coaching prompts for ChatGPT Projects.', 'https://financehq.netlify.app/', 'Try FinanceHQ'],
+      ['saniya.design', 'This portfolio', 'Built with code, canvas and AI. Dark-first, editor-flavoured, practicing the workflow I preach.', '', ''],
+    ];
+    tabs.forEach((t) => t.onclick = () => {
+      const i = +t.dataset.i, d = D[i];
+      tabs.forEach((x, j) => x.classList.toggle('on', j === i));
+      panes.forEach((x, j) => x.classList.toggle('on', j === i));
+      document.getElementById('q5url').textContent = d[0];
+      side.innerHTML = `<div class="n">0${i + 1} / 03</div><h3 style="font-size:22px">${d[1]}</h3><p class="muted">${d[2]}</p>` +
+        (d[3] ? `<a class="go" href="${d[3]}" target="_blank" rel="noreferrer">${d[4]} <i>→</i></a>` : `<span class="here">you're looking at it</span>`);
+    });
+  })();
+</script>
+</body>
+</html>
