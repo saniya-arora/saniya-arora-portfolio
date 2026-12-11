@@ -492,8 +492,8 @@
     .tl-stage > div { position: absolute; inset: 20px; display: grid; place-items: center; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--cy-ease), transform .5s var(--cy-ease); }
     .tl-stage > div.on { opacity: 1; transform: none; }
     .tl-stage > div > * { width: min(260px, 100%); }
-    .tl-stage .cy-stickies { height: 130px; }
-    .tl-stage .cy-stickies span { width: 96px; padding: 9px; font-size: 11.5px; }
+    .tl-stage .cy-stickies { width: min(440px, 100%); height: 150px; }
+    .tl-stage .cy-stickies span { width: 150px; padding: 10px 12px 11px; font-size: 12.5px; }
     .tl-stage .cy-tree { font-size: 12px; }
     .tl-stage .cy-code { font-size: 11.5px; padding: 12px 14px; }
     .tl-stage .cy-ag > div { font-size: 12.5px; padding: 8px 10px; }
@@ -504,8 +504,12 @@
     @media (max-width: 600px) { .tl-stop span { display: none; } .tl-stop.on span { display: block; } }
     /* artifacts on the stage */
     .cy-stickies { position: relative; height: 120px; }
-    .cy-stickies span { position: absolute; width: 82px; padding: 8px; font: 600 10.5px/1.3 var(--sans); color: #1c1917; border-radius: 2px; box-shadow: 0 8px 16px -8px rgba(0,0,0,.6); opacity: 0; transform: translateY(-8px) rotate(var(--r)); transition: opacity .3s, transform .4s var(--cy-ease); }
-    .cy-stickies span.on { opacity: 1; transform: rotate(var(--r)); }
+    /* research notes, drawn as site cards: surface, hairline border, a coloured dot */
+    .cy-stickies span { position: absolute; width: 120px; padding: 9px 10px 10px; font: 500 11px/1.4 var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); box-shadow: 0 14px 30px -18px rgba(0,0,0,.55); opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .4s var(--cy-ease); }
+    .cy-stickies span::before { content: 'note'; display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font: 10px var(--mono); color: var(--text3); }
+    .cy-stickies span::after { content: ''; position: absolute; top: 13px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+    .cy-stickies span.on { opacity: 1; transform: none; }
+    [data-theme="light"] .cy-stickies span { box-shadow: 0 14px 30px -20px rgba(15,23,42,.25); }
     .cy-tree { font: 11px/1.8 var(--mono); color: var(--text2); }
     .cy-tree div { opacity: .35; transition: opacity .3s; white-space: nowrap; }
     .cy-tree div.on { opacity: 1; }
@@ -785,9 +789,9 @@
       <div class="tl">
         <div class="tl-stage" id="tl-stage" aria-hidden="true">
             <div><div class="cy-stickies">
-              <span style="--r:-4deg;left:0;top:4px;background:#fde68a">"I wait days for access"</span>
-              <span style="--r:3deg;right:0;top:12px;background:#fbcfe8">No audit trail</span>
-              <span style="--r:-1deg;left:22%;top:64px;background:#bfdbfe">IT is the bottleneck</span>
+              <span style="--c:var(--cy-team);left:0;top:0">"I wait days for access"</span>
+              <span style="--c:var(--cy-ai);right:0;top:14px">No audit trail</span>
+              <span style="--c:var(--cy-me);left:24%;top:84px">IT is the bottleneck</span>
             </div></div>
             <div><div class="cy-tree">
               <div class="dir">team-repo/</div>
