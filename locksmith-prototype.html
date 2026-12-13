@@ -6065,5 +6065,36 @@
     /* ─── kick off chat ─── */
     resetChat();
   </script>
+  <script>
+    /* ─── DEEP LINKS for case-study embeds (no params = unchanged behaviour) ───
+       ?embed=1            hide prototype chrome (persona switcher, coach)
+       ?persona=lob|rules|ci|gov   start as this persona
+       ?view=<data-view>   open a view (dashboard, new-request, detail, submit-success, rules-queue, ci-auth, ci-solutions, gov-pending, gov-audit)
+       ?chat=1..4          play the intake chat up to that step (with ?view=new-request)
+       ?drawer=1           open the notification inbox
+       ?packet=1           open the evidence packet sheet (detail view)
+       ?scroll=<selector>  scroll that element into view                                  */
+    (function () {
+      const q = new URLSearchParams(location.search);
+      if (q.get('embed') === '1') {
+        document.documentElement.classList.add('is-embed');
+        const st = document.createElement('style');
+        st.textContent = '.is-embed .persona-switcher,.is-embed .coach-panel{display:none!important}.is-embed .notif-drawer:not(.open){box-shadow:none}';
+        document.head.appendChild(st);
+      }
+      const persona = q.get('persona'), view = q.get('view');
+      if (persona && persona !== activePersona) setPersona(persona);
+      if (view) setView(view, true);
+      const chat = +q.get('chat') || 0;
+      if (chat && activeView === 'new-request') {
+        let t = 1400;
+        for (let k = 1; k <= Math.min(4, chat); k++) { setTimeout(() => advance(k), t); t += k === 1 ? 4200 : 3800; }
+      }
+      if (q.get('drawer') === '1') setTimeout(openDrawer, 300);
+      if (q.get('packet') === '1') setTimeout(() => { const b = document.querySelector('[data-path-action="presubmit"]'); if (b) b.click(); }, 300);
+      const sc = q.get('scroll');
+      if (sc) setTimeout(() => { const el = document.querySelector(sc); if (el) el.scrollIntoView({ block: 'start' }); }, 200);
+    })();
+  </script>
 </body>
 </html>
