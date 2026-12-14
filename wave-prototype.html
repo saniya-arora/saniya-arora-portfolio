@@ -1246,5 +1246,14 @@ document.querySelectorAll("[data-theme-btn]").forEach(b=>b.addEventListener("cli
 /* ---------------- boot ---------------- */
 timers=[]; mode="onb"; onbStep=1; renderOnb();
 </script>
+<script>
+/* embed mode: driven by the case study page (buttons + phase sync) */
+if(/[?&]embed=1/.test(location.search)){
+  document.documentElement.classList.add("embed");
+  addEventListener("message",function(e){var d=e.data;if(d&&d.waveKey){if(d.waveKey==="a"||d.waveKey==="r"){if(!awaitingGate)return;buffer="";}document.dispatchEvent(new KeyboardEvent("keydown",{key:d.waveKey,bubbles:true,cancelable:true}));}});
+  var lastP=-2;setInterval(function(){var p=(mode==="term")?phaseIdx:(mode==="onb"?-1:0);if(p!==lastP){lastP=p;parent.postMessage({wavePhase:p},"*");}},300);
+}
+</script>
+<style>html.embed body{padding:0!important;min-height:0!important;height:100vh}html.embed .term,html.embed .browser{max-width:none!important;width:100%!important;height:100vh!important;border-radius:0!important;border:0!important;box-shadow:none!important}</style>
 </body>
 </html>
