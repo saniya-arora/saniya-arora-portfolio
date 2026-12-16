@@ -411,8 +411,8 @@
     <div class="pw-gate__inner">
       <div class="pw-gate__label">Protected Prototype</div>
       <p class="pw-gate__desc">This work is under NDA. Enter the password to run the prototype.</p>
-      <input id="pw-input" type="password" placeholder="Password" autofocus class="pw-gate__input">
-      <div id="pw-error" class="pw-gate__error">Incorrect password</div>
+      <input id="pw-input" type="password" placeholder="Password" autofocus class="pw-gate__input" aria-label="Password" aria-describedby="pw-error">
+      <div id="pw-error" class="pw-gate__error" role="alert">Incorrect password</div>
       <button id="pw-submit" class="pw-gate__btn">Enter</button>
       <p class="pw-gate__ask">
         Don't have the password?
@@ -429,7 +429,12 @@
       function remember(){try{localStorage.setItem(KEY,'1');}catch(e){}}
       // already cleared the gate on this device — don't ask again
       if(unlocked()){gate.remove();return;}
-      function check(){if(inp.value==='s@n'){remember();gate.remove();}else{err.style.display='block';inp.value='';inp.focus();}}
+      // keep keyboard and screen readers out of the page until the gate is cleared
+      var shut=[];
+      function seal(){if(!gate.isConnected)return;[].forEach.call(document.body.children,function(n){if(n!==gate&&!n.inert){n.inert=true;shut.push(n);}});}
+      function open(){remember();gate.remove();shut.forEach(function(n){n.inert=false;});}
+      seal();document.addEventListener('DOMContentLoaded',seal);window.addEventListener('load',seal);
+      function check(){if(inp.value==='s@n'){open();}else{err.style.display='block';inp.value='';inp.focus();}}
       btn.addEventListener('click',check);
       inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
     })();
