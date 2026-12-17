@@ -411,8 +411,8 @@
     <div class="pw-gate__inner">
       <div class="pw-gate__label">Protected Prototype</div>
       <p class="pw-gate__desc">This work is under NDA. Enter the password to run the prototype.</p>
-      <input id="pw-input" type="password" placeholder="Password" autofocus class="pw-gate__input">
-      <div id="pw-error" class="pw-gate__error">Incorrect password</div>
+      <input id="pw-input" type="password" placeholder="Password" autofocus class="pw-gate__input" aria-label="Password" aria-describedby="pw-error">
+      <div id="pw-error" class="pw-gate__error" role="alert">Incorrect password</div>
       <button id="pw-submit" class="pw-gate__btn">Enter</button>
       <p class="pw-gate__ask">
         Don't have the password?
@@ -429,7 +429,12 @@
       function remember(){try{localStorage.setItem(KEY,'1');}catch(e){}}
       // already cleared the gate on this device — don't ask again
       if(unlocked()){gate.remove();return;}
-      function check(){if(inp.value==='s@n'){remember();gate.remove();}else{err.style.display='block';inp.value='';inp.focus();}}
+      // keep keyboard and screen readers out of the page until the gate is cleared
+      var shut=[];
+      function seal(){if(!gate.isConnected)return;[].forEach.call(document.body.children,function(n){if(n!==gate&&!n.inert){n.inert=true;shut.push(n);}});}
+      function open(){remember();gate.remove();shut.forEach(function(n){n.inert=false;});}
+      seal();document.addEventListener('DOMContentLoaded',seal);window.addEventListener('load',seal);
+      function check(){if(inp.value==='s@n'){open();}else{err.style.display='block';inp.value='';inp.focus();}}
       btn.addEventListener('click',check);
       inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
     })();
@@ -1246,5 +1251,14 @@ document.querySelectorAll("[data-theme-btn]").forEach(b=>b.addEventListener("cli
 /* ---------------- boot ---------------- */
 timers=[]; mode="onb"; onbStep=1; renderOnb();
 </script>
+<script>
+/* embed mode: driven by the case study page (buttons + phase sync) */
+if(/[?&]embed=1/.test(location.search)){
+  document.documentElement.classList.add("embed");
+  addEventListener("message",function(e){var d=e.data;if(d&&d.waveKey){if(d.waveKey==="a"||d.waveKey==="r"){if(!awaitingGate)return;buffer="";}document.dispatchEvent(new KeyboardEvent("keydown",{key:d.waveKey,bubbles:true,cancelable:true}));}});
+  var lastP=-2;setInterval(function(){var p=(mode==="term")?phaseIdx:(mode==="onb"?-1:0);if(p!==lastP){lastP=p;parent.postMessage({wavePhase:p},"*");}},300);
+}
+</script>
+<style>html.embed body{padding:0!important;min-height:0!important;height:100vh}html.embed .term,html.embed .browser{max-width:none!important;width:100%!important;height:100vh!important;border-radius:0!important;border:0!important;box-shadow:none!important}</style>
 </body>
 </html>
