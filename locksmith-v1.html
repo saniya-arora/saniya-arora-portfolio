@@ -1267,5 +1267,17 @@
     /* init */
     go(1);
   </script>
+  <script>
+    /* DEEP LINKS for case-study embeds: ?view=new-event&step=N opens the wizard at a step, ?embed=1 hides the cross-links */
+    (function () {
+      const q = new URLSearchParams(location.search);
+      if (q.get('view') === 'new-event') { setView('new-event'); go(+q.get('step') || 1); }
+      if (q.get('embed') === '1') {
+        const st = document.createElement('style');
+        st.textContent = '.top-link{display:none!important}';
+        document.head.appendChild(st);
+      }
+    })();
+  </script>
 </body>
 </html>

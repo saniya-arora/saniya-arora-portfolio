@@ -870,6 +870,15 @@
       });
 
       render();
+
+      /* DEEP LINKS for case-study embeds: ?slide=N opens that slide, ?embed=1 hides the exit links */
+      const q = new URLSearchParams(location.search);
+      if (q.get('slide')) go((+q.get('slide') || 1) - 1);
+      if (q.get('embed') === '1') {
+        const st = document.createElement('style');
+        st.textContent = '.exit-link,.slide.final .btn-ghost,.slide.final .btn-primary{display:none!important}';
+        document.head.appendChild(st);
+      }
     })();
   </script>
 </body>
