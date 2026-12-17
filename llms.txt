@@ -1,0 +1,26 @@
+# Saniya Arora
+
+> Product designer in New York at Capital One, focused on agent experience (AX): how AI agents and people work together. Designs enterprise self-service platforms (identity, governance, trust, onboarding) and works across canvas, code and AI agents.
+
+- Role: Product Designer, Capital One
+- Based: New York City
+- Focus: agent + human interaction, enterprise self-service, identity and access, governance, AI-assisted prototyping
+- Contact: https://saniya-arora.github.io/saniya-arora-portfolio/#contact
+- LinkedIn: https://www.linkedin.com/in/saniya-arora-20
+
+## Case studies
+
+- [Locksmith](https://saniya-arora.github.io/saniya-arora-portfolio/locksmith.html): a self-service identity platform at Capital One. Teams set up authenticators by chatting with an AI assistant.
+- [WAVE](https://saniya-arora.github.io/saniya-arora-portfolio/wave.html): multi-agent orchestration with governance built in, at Capital One. A human signs off on every handoff.
+- [Unified Business Profile](https://saniya-arora.github.io/saniya-arora-portfolio/business-profile-v3.html): service design at Capital One. One person, every business. Funded for H1 2027.
+- [Pantry](https://saniya-arora.github.io/saniya-arora-portfolio/pantry.html): onboarding an AI dietitian people actually finish.
+- [John Deere digital twin](https://saniya-arora.github.io/saniya-arora-portfolio/johndeere.html): dashboards for factory telemetry. Heatmaps over a digital twin show operators where to look.
+- [AirKey](https://saniya-arora.github.io/saniya-arora-portfolio/airkey.html): turning a mobile-only authentication method into a reusable, cross-channel trust system.
+
+## Process
+
+Discover the pain points, hand them to the team repo as context, let agents draft specs and builds from that context, review, collaborate with the team, ship. Then the next round starts.
+
+## Optional
+
+- [All work](https://saniya-arora.github.io/saniya-arora-portfolio/work.html): every case study, prototype and side project.
