@@ -821,6 +821,54 @@
 </head>
 
 <body>
+<script>
+/* First visit, on a browser that can draw it: play the 3D room intro (intro.html) over the site,
+   then remove it. Everyone else never downloads it. ?intro replays it, ?skip turns it off. */
+(function () {
+  var q = location.search;
+  try {
+    if (/[?&]skip\b/.test(q)) return;
+    if (!/[?&]intro\b/.test(q) && (localStorage.getItem('introSeen') || location.hash || localStorage.getItem('theme') === 'light')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine) and (min-width: 900px)').matches) return;
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return;
+    var cp = HTMLCanvasElement.prototype, c = document.createElement('canvas');
+    c.setAttribute('content', 'drawable');
+    if (!(c.content === 'drawable' || 'layoutSubtree' in cp) || !('requestPaint' in cp || 'onpaint' in cp)) return;
+    var gp = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+    if (!gp || !('texElementSubImage2D' in gp || 'texElementImage2D' in gp)) return;
+    localStorage.setItem('introSeen', '1');
+  } catch (e) { return; }
+
+  var root = document.documentElement, f = document.createElement('iframe'), gone = false;
+  f.src = 'intro.html';
+  f.title = 'Intro animation';
+  f.setAttribute('aria-hidden', 'true');
+  f.tabIndex = -1;
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#050506;color-scheme:normal;transition:opacity .6s ease';
+  root.style.overflow = 'hidden';
+  document.body.appendChild(f);
+
+  function remove(fade) {
+    if (gone) return; gone = true;
+    root.style.overflow = '';
+    if (!fade) { f.remove(); return; }
+    f.style.opacity = '0';
+    setTimeout(function () { f.remove(); }, 650);
+  }
+  function skip() { try { f.contentWindow.postMessage({ intro: 'skip' }, location.origin === 'null' ? '*' : location.origin); } catch (e) {} setTimeout(function () { remove(true); }, 1000); }
+  addEventListener('message', function (e) {
+    if (e.origin !== location.origin || e.source !== f.contentWindow || !e.data) return;
+    if (e.data.intro === 'fading') f.style.background = 'transparent';
+    if (e.data.intro === 'done') remove(false);
+  });
+  addEventListener('keydown', skip, { once: true });
+  addEventListener('wheel', skip, { once: true, passive: true });
+  // a slow connection should not hold the site hostage; once loaded, the intro is about 7s
+  var slow = setTimeout(function () { remove(true); }, 6000);
+  f.addEventListener('load', function () { clearTimeout(slow); setTimeout(function () { remove(true); }, 11000); });
+})();
+</script>
 
   <!-- NAV -->
   <nav>

@@ -6,7 +6,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* ===== INTRO: the site sits underneath; the room plays on top, then fades away ===== */
-#site { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #09090b; z-index: 0; }
+:root, body { color-scheme: normal; background: transparent; }
 #veil { position: fixed; inset: 0; background: #050506; z-index: 1; transition: opacity .9s ease; }
 #gl { z-index: 2; }
 #load { z-index: 3; }
@@ -14,7 +14,6 @@
 #skip:hover { color: #fafafa; }
 #skip:focus-visible { outline: 2px solid #4ade80; outline-offset: 3px; border-radius: 4px; }
 body.out #gl, body.out #veil, body.out #skip, body.out #load { opacity: 0 !important; transition: opacity .9s ease; pointer-events: none; }
-body.site { overflow: hidden; }
 
 /* ===== the hero, drawn on the monitor: same rules as index.html, scoped to the screen ===== */
 #page .sa { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden;
@@ -285,7 +284,6 @@ body.ready #what{opacity:1}
 
 
 </style>
-<iframe id="site" src="index.html" title="Saniya Arora, product designer"></iframe>
 <div id="veil" aria-hidden="true"></div>
 <canvas id="gl" content="drawable" layoutsubtree aria-hidden="true"><div id="page" drawable><div class="sa" id="sa">
   <div class="nav"><div class="nav-inner">
@@ -4213,18 +4211,18 @@ if (!window.LR_BLOCKED) {
 }
 </script>
 <script>
-/* Hand-off: fade the room away and leave the real site, already loaded underneath. */
+/* Hand-off: index.html shows this page in a full-window frame over the real site.
+   Fade the room away, then tell the site to remove the frame. */
 (function () {
   var body = document.body, finished = false, Q = location.search;
+  function tell(type) { try { parent.postMessage({ intro: type }, location.origin === 'null' ? '*' : location.origin); } catch (e) {} }
   function done(instant) {
     if (finished) return; finished = true;
+    tell('fading');
     body.classList.add('out');
-    setTimeout(function () {
-      ['gl', 'veil', 'load', 'skip'].forEach(function (id) { var n = document.getElementById(id); if (n) n.remove(); });
-      body.classList.add('site');
-      var f = document.getElementById('site'); try { f.focus(); } catch (e) {}
-    }, instant ? 0 : 950);
+    setTimeout(function () { tell('done'); }, instant ? 0 : 950);
   }
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.intro === 'skip') done(false); });
   addEventListener('lr-intro-done', function () { done(false); });
   if (window.LR_BLOCKED) { done(true); return; }
   if (/[?&]at=/.test(Q)) return;                                   // frozen frame for screenshots
