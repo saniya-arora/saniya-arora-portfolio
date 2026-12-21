@@ -1143,9 +1143,8 @@ addEventListener('resize',()=>{remeasure(150);navTick()});
 if(reduce){heroEls.forEach(el=>el.classList.add('seen'));document.querySelectorAll('.gt').forEach(g=>g.classList.add('lit'));$('bar').classList.add('lit');
   mode='idle';setLight(innerWidth*.36,innerHeight*.44);measure();requestAnimationFrame(loop)}
 else{let started=false;const start=o=>{if(started)return;started=true;playHero(o);requestAnimationFrame(loop)};
-  // the blueprint entrance plays on a first visit (or with ?intro=blueprint); see entrance.js
-  let INTRO=new URLSearchParams(location.search).get('intro');
-  try{if(!INTRO&&!localStorage.getItem('entrance-seen'))INTRO='blueprint';localStorage.setItem('entrance-seen','1')}catch(e){}
+  // the blueprint entrance plays on every visit (skipped for reduced motion); see entrance.js
+  const INTRO=new URLSearchParams(location.search).get('intro')||'blueprint';
   if(INTRO){const sc=document.createElement('script');sc.src='entrance.js';
     sc.onload=()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,900))]).then(()=>window.runIntro(INTRO)).then(start);
     sc.onerror=()=>start();document.head.append(sc)}
