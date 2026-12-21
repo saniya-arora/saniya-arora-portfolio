@@ -2,7 +2,6 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Locksmith: self-service identity for enterprise platforms · Saniya Arora</title>
   <meta name="description" content="Case study by Saniya Arora at Capital One: a self-service identity platform where teams set up authenticators by chatting with an AI assistant." />
   <link rel="canonical" href="https://saniya-arora.github.io/saniya-arora-portfolio/locksmith.html" />
@@ -51,6 +50,7 @@
       var open=false; /* template controls hidden on the published page */
       if(open&&matchMedia('(min-width:1100px)').matches)document.documentElement.classList.add('ctl-open');})();
   </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#09090b" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4183,9 +4183,102 @@
     }
     #design .t7g > .lv { margin-left: auto; margin-right: auto; }
   </style>
+  <!-- ═══════════ GLASS LAYER ═══════════
+       Re-skins the case study to match the landing page: dark, a drifting green light, frosted surfaces. -->
+  <style id="glass-layer">
+    :root, [data-theme="dark"] {
+      --surface: rgba(255,255,255,.035); --surface2: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.09); --border2: rgba(255,255,255,.15);
+      --glass-blur: blur(22px) saturate(130%);
+      --glass-hi: inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    html { background: #09090b; }
+    body { background: transparent; }
+    .theme-toggle { display: none !important; }
+
+    /* the light: one soft green glow that follows the pointer, and drifts when nobody steers */
+    .gl-light { position: fixed; left: 0; top: 0; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle, rgba(111,220,154,.22), rgba(47,157,99,.07) 42%, transparent 68%);
+      transform: translate(var(--lx, 70vw), var(--ly, 30vh)); }
+    .gl-amb { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background: radial-gradient(60% 50% at 12% 0%, rgba(111,220,154,.06), transparent 70%), radial-gradient(50% 50% at 100% 100%, rgba(111,220,154,.04), transparent 70%); }
+
+    /* top bar: frosted */
+    nav { background: rgba(9,9,11,.5); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-bottom-color: rgba(255,255,255,.07); }
+
+    /* hero: the same glass frame as the landing hero */
+    .tko.hero-v--o { width: calc(100vw - var(--panel) - 28px); margin-left: calc(50% - (100vw - var(--panel)) / 2 + 14px); margin-top: 14px;
+      min-height: calc(100vh - 57px - 28px); border-radius: 22px; border: 1px solid rgba(255,255,255,.09);
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); box-shadow: var(--glass-hi), 0 40px 120px -40px rgba(0,0,0,.8);
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+    .tko.hero-v--o::before { content: ""; position: absolute; right: -10%; top: -20%; width: 70%; height: 90%; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(111,220,154,.18), transparent); }
+    .tko .ui { box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06); }
+
+    /* act dividers: from solid colour fields to tinted glass panels, same layout */
+    html[data-body="20"] .act { --tint: var(--field);
+      width: calc(100vw - var(--panel) - 28px); margin-left: calc(50% - (100vw - var(--panel)) / 2 + 14px); border-radius: 22px;
+      color: #fafafa; border: 1px solid color-mix(in srgb, var(--tint) 30%, transparent);
+      background: radial-gradient(80% 120% at 0% 100%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 70%),
+                  linear-gradient(135deg, color-mix(in srgb, var(--tint) 16%, transparent), color-mix(in srgb, var(--tint) 5%, transparent));
+      box-shadow: var(--glass-hi), 0 40px 120px -50px color-mix(in srgb, var(--tint) 45%, transparent);
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+    .act[data-act="3"] { --tint: #60a5fa; } .act[data-act="4"] { --tint: #8fd0aa; }
+    html[data-body="20"] .act { --ink: #fafafa; }
+    .act__num { color: var(--tint); opacity: 1; }
+    .act__big { color: var(--tint); opacity: .5; }
+    .act__d { color: #d4d4d8; opacity: 1; }
+    .act__list a { color: #e4e4e7; border-color: rgba(255,255,255,.18); }
+    .act__list a:hover { background: rgba(255,255,255,.08); }
+
+    /* cards and panels: frosted with a hairline highlight */
+    .bp-embed__frame, .bp-moment, .relmap, .bc, .tos__scroll, .dive, .wt-frame, .lv, .lcy__m, .mr__pod, .lc, .vm, .qh > div,
+    .cs-callout, .stg .node, .metric-card, .cs-proto__media, .metrics-strip--qs, .b2__card, .mj__card, .sm__p, .qa__side {
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-hi); }
+    .bp-embed__frame, .wt-frame, .cs-proto__media { border-radius: 16px; }
+    blockquote, .cs-quote { border-color: rgba(111,220,154,.4); }
+
+    /* Sarah's story: pulled in from the screen edges, with room above and below */
+    .sb { margin-top: 56px !important; margin-bottom: 56px !important; }
+    @media (min-width: 901px) { .sb { margin-left: calc(50% - min(40vw, 560px)) !important; margin-right: calc(50% - min(40vw, 560px)) !important; } }
+
+    /* a little more air above the agent-patterns panel */
+    .axp__band { margin-top: 40px !important; }
+
+    /* "1st": a glass plaque with a seal, instead of a giant gradient numeral between rules */
+    .first3 { display: flex; align-items: center; gap: 22px; margin: 8px 0 30px; padding: 20px 26px 20px 20px; border-radius: 18px;
+      border: 1px solid rgba(143,208,170,.22); background: linear-gradient(135deg, rgba(111,220,154,.09), rgba(255,255,255,.02) 60%);
+      box-shadow: var(--glass-hi), 0 30px 80px -50px rgba(111,220,154,.5); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+    .first3__seal { flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; position: relative;
+      background: radial-gradient(circle at 35% 30%, rgba(111,220,154,.28), rgba(111,220,154,.06) 70%); border: 1px solid rgba(143,208,170,.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 30px -6px rgba(111,220,154,.55); }
+    .first3__seal::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1px dashed rgba(143,208,170,.35); }
+    .first3__seal b { font: 800 24px/1 var(--sans); letter-spacing: -.04em; color: #d9f7e5; }
+    .first3__k { display: block; font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8fd0aa; margin-bottom: 6px; }
+    .first3 p { margin: 0 !important; font-size: 19px !important; line-height: 1.4 !important; color: var(--text2) !important; font-weight: 500; letter-spacing: -.01em; }
+    .first3 b { color: var(--text); font-weight: 600; }
+    @media (max-width: 560px) { .first3 { align-items: flex-start; gap: 16px; padding: 16px; } .first3__seal { width: 56px; height: 56px; } .first3__seal b { font-size: 18px; } }
+
+    /* things that float over screenshots need a dark frosted base, or their text vanishes on white screens */
+    .hph__chip { background: rgba(14,14,17,.78) !important; border-color: rgba(255,255,255,.16); color: #fafafa;
+      backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 14px 34px -12px rgba(0,0,0,.7) !important; }
+
+    @media (prefers-reduced-motion: reduce) { .gl-light { transform: translate(70vw, 30vh) !important; } }
+  </style>
 </head>
 
 <body>
+  <div class="gl-amb" aria-hidden="true"></div><div class="gl-light" aria-hidden="true"></div>
+  <script>
+    /* the light follows the pointer with a lag, and drifts on its own when idle */
+    (function(){var el=document.querySelector('.gl-light');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      var x=innerWidth*.7,y=innerHeight*.3,tx=x,ty=y,last=-1e9,d=0;
+      addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;tx=e.clientX;ty=e.clientY;last=performance.now()},{passive:true});
+      (function f(now){if(now-last>3500){d+=.0025;tx=innerWidth*(.62+.26*Math.cos(d));ty=innerHeight*(.4+.22*Math.sin(d*1.6))}
+        x+=(tx-x)*.05;y+=(ty-y)*.05;el.style.setProperty('--lx',x+'px');el.style.setProperty('--ly',y+'px');requestAnimationFrame(f)})(0);})();
+  </script>
+
   <!-- PASSWORD GATE -->
   <div id="pw-gate" class="pw-gate">
     <div class="pw-gate__inner">
@@ -4348,7 +4441,7 @@
           <div class="cs-section__eyebrow">01 · Setting the Stage</div>
           <h2 class="cs-section__title">Every sensitive action at a bank runs through an identity check</h2>
           <div class="cs-section__body">
-            <p>Moving money, resetting a password, adding a payee, opening an account: for each one, the bank decides how sure it needs to be that it's really you. A text code, a stronger check, or nothing at all. Each decision is an <strong>identity configuration</strong>, and product teams set them up in Locksmith. Here's one, end to end:</p>
+            <p>For every sensitive action, like moving money or adding a payee, the bank decides how sure it needs to be that it's really you. Each decision is an <strong>identity configuration</strong>, set up in Locksmith. Here's one, end to end:</p>
             <figure class="anat" aria-label="Anatomy of one identity configuration">
               <div class="anat__row">
                 <div class="anat__s"><small>Customer does</small><b>Raises a Zelle limit</b><span class="anat__o">Product (LOB)</span></div>
@@ -4675,40 +4768,37 @@
 
         <!-- 06 -->
         <section id="design" class="cs-section reveal" data-nav="One request, end to end">
-          <div class="cs-section__eyebrow">09 · V2, Step by Step</div>
-          <h2 class="cs-section__title sbs__h"><span>The thinking,</span> step by step.</h2>
           <div class="cs-section__body">
             <div class="sbs">
-              <p class="sbs__lead">For each step: <strong>the problem</strong>, <strong>what we learned</strong>, and <strong>the call we made</strong>. Then the real prototype, as proof.</p>
             </div>
           </div>
             <div class="cv2">
               <div class="cv2__w" id="jy-1" style="z-index:1"><div class="cv2__sheet"><div class="cv2__in">
                 <div class="cv2__side"><div class="cv2__num">01</div><b>Sarah describes it</b><small>LOB product manager</small><span class="cv2__dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
                 <div class="cv2__main"><h3>Describe it. Don't fill it in.</h3>
-                  <div class="t7g"><ol class="t5r"><li class="t5r--p"><i>1</i><div><small>Problem</small><p>A 22-field form in vocabulary PMs don't have. Back-and-forth starts on day 14.</p></div></li><li class="t5r--l"><i>2</i><div><small>Insight</small><p>PMs know their launch, not FQENs. And a blank chat box is as scary as a blank form: first-timers didn't know what to type.</p></div></li><li class="t5r--d"><i>3</i><div><small>Decision</small><p>A conversation that starts with chips and builds the config beside it, with a &ldquo;Why?&rdquo; on every AI call.</p></div></li></ol>
+                  <div class="t7g"><ol class="t5r"><li class="t5r--p"><i>1</i><div><small>Problem</small><p>A 22-field form in vocabulary PMs don't have. Back-and-forth starts on day 14.</p></div></li><li class="t5r--l"><i>2</i><div><small>Insight</small><p>PMs know their launch, not FQENs. And a blank chat box is as scary as a blank form.</p></div></li><li class="t5r--d"><i>3</i><div><small>Decision</small><p>Chat that starts with chips, builds the config alongside, and explains every AI call.</p></div></li></ol>
                   <div class="lv"><div class="lv__bar"><div class="lv__seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="b">Before</button><button type="button" aria-pressed="true" data-v="a">Now</button></div><a href="locksmith-prototype.html?view=new-request" target="_blank" rel="noreferrer">Open &#8599;</a></div>
                     <div class="lv__view"><iframe title="Live prototype: new request" data-src="locksmith-prototype.html?embed=1&amp;view=new-request&amp;chat=4"></iframe><div class="lv__before"><div class="lv__cap">Day 14: 22 required fields, in vocabulary PMs don't have.</div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>IAM intake &middot; step 2 of 5</span></div><div class="wf__body"><div class="wf__row"><span class="wf__k">FQEN *</span><span class="wf__v">&nbsp;</span></div><div class="wf__row"><span class="wf__k">Property-set inheritance *</span><span class="wf__v">&nbsp;</span></div><div class="wf__row"><span class="wf__k">AAL tier *</span><span class="wf__v">&nbsp;</span></div><div class="wf__row"><span class="wf__k">Risk SSU class *</span><span class="wf__v">&nbsp;</span></div><div class="wf__row"><span class="wf__k">Channel &middot; surface &middot; LOB *</span><span class="wf__v">&nbsp;</span></div><div class="wf__note">17 more required fields &rarr;</div></div></div></div></div></div>
                   </div>
-                  <div class="cv2__foot"><span class="cv2__tags"><small>Patterns</small><span class="cv2__tag" title="Chips start the conversation, because first-time users didn't know what to type.">Chips</span><span class="cv2__tag" title="&ldquo;Why?&rdquo; on every AI decision: reasoning, source policy, confidence.">&ldquo;Why?&rdquo;</span><span class="cv2__tag" title="3 steps expands the tool calls behind each answer.">3 steps</span></span></div>
+                  
                 </div></div></div></div>
               <div class="cv2__w" id="jy-2" style="z-index:2"><div class="cv2__sheet"><div class="cv2__in">
                 <div class="cv2__side"><div class="cv2__num">02</div><b>Sarah tracks it</b><small>LOB product manager</small><span class="cv2__dots" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></span></div>
                 <div class="cv2__main"><h3>Always know where it is, and who has it.</h3>
-                  <div class="t7g"><ol class="t5r"><li class="t5r--p"><i>1</i><div><small>Problem</small><p>&ldquo;Received.&rdquo; Then silence, and DMs asking where it is.</p></div></li><li class="t5r--l"><i>2</i><div><small>Insight</small><p>Waiting wasn't the pain. Not knowing was: who has it, and what's next.</p></div></li><li class="t5r--d"><i>3</i><div><small>Decision</small><p>A lifecycle strip with owners and SLAs, and governance evidence that can go in while risk review runs.</p></div></li></ol>
+                  <div class="t7g"><ol class="t5r"><li class="t5r--p"><i>1</i><div><small>Problem</small><p>&ldquo;Received.&rdquo; Then silence, and DMs asking where it is.</p></div></li><li class="t5r--l"><i>2</i><div><small>Insight</small><p>Waiting wasn't the pain. Not knowing was: who has it, and what's next.</p></div></li><li class="t5r--d"><i>3</i><div><small>Decision</small><p>A lifecycle strip with owners and SLAs. Evidence goes in while risk review runs.</p></div></li></ol>
                   <div class="lv"><div class="lv__bar"><div class="lv__seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="b">Before</button><button type="button" aria-pressed="true" data-v="a">Now</button></div><a href="locksmith-prototype.html?view=detail" target="_blank" rel="noreferrer">Open &#8599;</a></div>
                     <div class="lv__view"><iframe title="Live prototype: request detail" data-src="locksmith-prototype.html?embed=1&amp;view=detail"></iframe><div class="lv__before"><div class="lv__cap">Day 14&ndash;28: &ldquo;Received.&rdquo; Then nothing.</div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>Inbox &middot; ciid-onboarding@</span></div><div class="wf__body"><div class="wf__row"><span class="wf__k">Day 14</span><span class="wf__v">&ldquo;Received.&rdquo;</span></div><div class="wf__row"><span class="wf__k">Day 15&ndash;28</span><span class="wf__v">&mdash; no reply &mdash;</span></div><div class="wf__row"><span class="wf__k">Day 28</span><span class="wf__v">JIRA: access denied</span></div><div class="wf__note">No request ID. No status page. No owner.</div></div></div></div></div></div>
                   </div>
-                  <div class="cv2__foot"><span class="cv2__tags"><small>Patterns</small><span class="cv2__tag" title="Six states make a multi-week workflow scannable in a second.">Six states</span><span class="cv2__tag" title="Approvals show separation of duties: who submitted, who's reviewing, who's next.">Approvals</span></span></div>
+                  
                 </div></div></div></div>
               <div class="cv2__w" id="jy-3" style="z-index:3"><div class="cv2__sheet"><div class="cv2__in">
                 <div class="cv2__side"><div class="cv2__num">03</div><b>Mike reviews the risk</b><small>Fraud &middot; RulesLab</small><span class="cv2__dots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></span></div>
                 <div class="cv2__main"><h3>Review with the precedent in front of you.</h3>
-                  <div class="t7g"><ol class="t5r"><li class="t5r--p"><i>1</i><div><small>Problem</small><p>Six weeks of re-asking what was already on the form.</p></div></li><li class="t5r--l"><i>2</i><div><small>Insight</small><p>The question reviewers asked most: have we approved something like this before?</p></div></li><li class="t5r--d"><i>3</i><div><small>Decision</small><p>Precedents beside every request, the AI's risk call with its confidence, and approve inline.</p></div></li></ol>
+                  <div class="t7g"><ol class="t5r"><li class="t5r--p"><i>1</i><div><small>Problem</small><p>Six weeks of re-asking what was already on the form.</p></div></li><li class="t5r--l"><i>2</i><div><small>Insight</small><p>The question reviewers asked most: have we approved something like this before?</p></div></li><li class="t5r--d"><i>3</i><div><small>Decision</small><p>Precedents and the AI's risk call beside every request. Approve inline.</p></div></li></ol>
                   <div class="lv"><div class="lv__bar"><div class="lv__seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="b">Before</button><button type="button" aria-pressed="true" data-v="a">Now</button></div><a href="locksmith-prototype.html?persona=rules" target="_blank" rel="noreferrer">Open &#8599;</a></div>
                     <div class="lv__view"><iframe title="Live prototype: risk review" data-src="locksmith-prototype.html?embed=1&amp;persona=rules"></iframe><div class="lv__before"><div class="lv__cap">Day 30&ndash;70: six weeks of re-asking what was on the form.</div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>#ciid-help &middot; Slack</span></div><div class="wf__body"><div class="wf__row"><span class="wf__k">EM</span><span class="wf__v">What's the property-set on this?</span></div><div class="wf__row"><span class="wf__k">SJ</span><span class="wf__v">Whatever was on the form</span></div><div class="wf__row"><span class="wf__k">EM</span><span class="wf__v">Form's stale. Can you re-confirm AAL?</span></div><div class="wf__row"><span class="wf__k">SJ</span><span class="wf__v">&hellip;the same one I put on the form?</span></div></div></div></div></div></div>
                   </div>
-                  <div class="cv2__foot"><span class="cv2__tags"><small>Patterns</small><span class="cv2__tag" title="Precedents answer the question reviewers asked most: have we approved this before?">Precedents</span><span class="cv2__tag" title="Inline approve saves a click that compounds across hundreds of reviews a week.">Inline approve</span></span></div>
+                  
                 </div></div></div></div>
               <div class="cv2__w" id="jy-4" style="z-index:4"><div class="cv2__sheet"><div class="cv2__in">
                 <div class="cv2__side"><div class="cv2__num">04</div><b>Priya signs off</b><small>Governance</small><span class="cv2__dots" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span></div>
@@ -4717,7 +4807,7 @@
                   <div class="lv"><div class="lv__bar"><div class="lv__seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="b">Before</button><button type="button" aria-pressed="true" data-v="a">Now</button></div><a href="locksmith-prototype.html?persona=gov&amp;drawer=1" target="_blank" rel="noreferrer">Open &#8599;</a></div>
                     <div class="lv__view"><iframe title="Live prototype: governance sign-off" data-src="locksmith-prototype.html?embed=1&amp;persona=gov&amp;drawer=1"></iframe><div class="lv__before"><div class="lv__cap">Day 70&ndash;77: evidence existed in five tools. Reviewers re-typed it here.</div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>Gov portal &middot; SOX-404</span></div><div class="wf__body"><div class="wf__row"><span class="wf__k">SOX-404 evidence package</span><span class="wf__v">MISSING</span></div><div class="wf__row"><span class="wf__k">Audit trail &middot; 90d</span><span class="wf__v">MISSING</span></div><div class="wf__row"><span class="wf__k">Council sign-off</span><span class="wf__v">PENDING</span></div><div class="wf__row"><span class="wf__k">GLBA attestation</span><span class="wf__v">PENDING</span></div><div class="wf__row"><span class="wf__k">Change-control ID</span><span class="wf__v">PENDING</span></div></div></div></div></div></div>
                   </div>
-                  <div class="cv2__foot"><span class="cv2__tags"><small>Patterns</small><span class="cv2__tag" title="Sign off right from the notification; the request promotes to a limited rollout.">Sign off</span><span class="cv2__tag" title="SLA countdowns make the queue's urgency visible.">SLA countdowns</span></span></div>
+                  
                 </div></div></div></div>
               <div class="cv2__w" id="jy-5" style="z-index:5"><div class="cv2__sheet"><div class="cv2__in">
                 <div class="cv2__side"><div class="cv2__num">05</div><b>Every step is recorded</b><small>Governance &middot; audit</small><span class="cv2__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i></span></div>
@@ -4726,7 +4816,7 @@
                   <div class="lv"><div class="lv__bar"><div class="lv__seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="b">Before</button><button type="button" aria-pressed="true" data-v="a">Now</button></div><a href="locksmith-prototype.html?persona=gov&amp;view=gov-audit" target="_blank" rel="noreferrer">Open &#8599;</a></div>
                     <div class="lv__view"><iframe title="Live prototype: audit trail" data-src="locksmith-prototype.html?embed=1&amp;persona=gov&amp;view=gov-audit"></iframe><div class="lv__before"><div class="lv__cap">Proof of who approved what was spread across seven tools.</div><div class="wf2"><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>Email</span></div><div class="wf__body"><div class="wf__line w60"></div><div class="wf__line w40"></div></div></div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>JIRA</span></div><div class="wf__body"><div class="wf__line w50"></div><div class="wf__line w60"></div></div></div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>Slack</span></div><div class="wf__body"><div class="wf__line w40"></div><div class="wf__line w50"></div></div></div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>Gov portal</span></div><div class="wf__body"><div class="wf__line w60"></div><div class="wf__line w40"></div></div></div></div></div></div></div>
                   </div>
-                  <div class="cv2__foot"><span class="cv2__tags"><small>Patterns</small><span class="cv2__tag" title="AI is an actor in the log: &ldquo;Locksmith AI &middot; CLASSIFY_RISK &middot; 94%.&rdquo;">AI is an actor</span><span class="cv2__tag" title="A first-class screen, with seven-year retention noted in place.">A first-class screen</span></span></div>
+                  
                 </div></div></div></div>
               <div class="cv2__w" id="jy-6" style="z-index:6"><div class="cv2__sheet"><div class="cv2__in">
                 <div class="cv2__side"><div class="cv2__num">06</div><b>CI guards the building blocks</b><small>Identity engineering</small><span class="cv2__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span></div>
@@ -4735,7 +4825,7 @@
                   <div class="lv"><div class="lv__bar"><div class="lv__seg" role="group" aria-label="Show"><button type="button" aria-pressed="false" data-v="b">Before</button><button type="button" aria-pressed="true" data-v="a">Now</button></div><a href="locksmith-prototype.html?persona=ci" target="_blank" rel="noreferrer">Open &#8599;</a></div>
                     <div class="lv__view"><iframe title="Live prototype: auth method primitives" data-src="locksmith-prototype.html?embed=1&amp;persona=ci"></iframe><div class="lv__before"><div class="lv__cap">Day 0&ndash;14: two engineers held the rules for the whole bank.</div><div class="wf"><div class="wf__bar"><i></i><i></i><i></i><span>Office hours &middot; calendar</span></div><div class="wf__body"><div class="wf__row"><span class="wf__k">This week</span><span class="wf__v">Full</span></div><div class="wf__row"><span class="wf__k">Next week</span><span class="wf__v">Full</span></div><div class="wf__row"><span class="wf__k">Next open slot</span><span class="wf__v">Two weeks out</span></div><div class="wf__note">Settings and recovery paths lived in people's heads.</div></div></div></div></div></div>
                   </div>
-                  <div class="cv2__foot"><span class="cv2__tags"><small>Patterns</small><span class="cv2__tag" title="Standard vs Overridable is separation of duties at the field level.">Standard vs Overridable</span><span class="cv2__tag" title="Drift detection flags events on deprecated providers continuously, not quarterly.">Drift detection</span></span></div>
+                  
                 </div></div></div></div>
             </div>
         </section>
@@ -4858,8 +4948,8 @@
           <div class="cs-section__eyebrow">12 · What's Next</div>
           <h2 class="cs-section__title">How we built it became a product too: WAVE</h2>
           <div class="cs-section__body">
-            <div class="first2"><span class="first2__n" aria-hidden="true">1st</span><p>We were the <b>first design team in the enterprise</b> to build something this robust using AI.</p></div>
-            <p>Our process loosely followed BMAD, adapted to enterprise constraints: structured artifacts and role-based agents, moving fast from concept to prototype to system model. It grew into <strong>WAVE</strong>, a multi-agent delivery workflow with explicit human approval between every stage.</p>
+            <div class="first3"><span class="first3__seal" aria-hidden="true"><b>1st</b></span><div><span class="first3__k">A first in the enterprise</span><p>We were the <b>first design team in the enterprise</b> to build something this robust using AI.</p></div></div>
+            <p>Our process loosely followed BMAD, adapted for the enterprise. It grew into <strong>WAVE</strong>: multi-agent delivery with human approval at every stage.</p>
             <div class="ls-wave" role="img" aria-label="WAVE: PRD, research, design, architecture and development agents, with a human compliance gate between each, sharing one context thread">
               <div class="ls-wave__row">
                 <span class="ls-wave__a">PRD</span><i class="ls-wave__g"></i>
@@ -5206,10 +5296,7 @@
   <script>
     // Theme persistence
     (function() {
-      var saved = localStorage.getItem('theme');
-      if (saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
+      document.documentElement.setAttribute('data-theme', 'dark'); /* dark only: the glass look needs it */
     })();
 
     // Theme toggle

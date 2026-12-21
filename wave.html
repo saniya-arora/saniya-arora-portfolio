@@ -4639,9 +4639,81 @@
     .imp { grid-template-columns: repeat(2, minmax(0,1fr)); }
     @media (max-width: 860px) { .imp { grid-template-columns: 1fr; } }
   </style>
+  <!-- ═══════════ GLASS LAYER ═══════════
+       Re-skins the case study to match the landing page: dark, a drifting green light, frosted surfaces. -->
+  <style id="glass-layer">
+    :root, [data-theme="dark"] {
+      --surface: rgba(255,255,255,.035); --surface2: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.09); --border2: rgba(255,255,255,.15);
+      --glass-blur: blur(22px) saturate(130%);
+      --glass-hi: inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    html { background: #09090b; }
+    body { background: transparent; }
+    .theme-toggle { display: none !important; }
+
+    /* the light: one soft green glow that follows the pointer, and drifts when nobody steers */
+    .gl-light { position: fixed; left: 0; top: 0; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle, rgba(111,220,154,.22), rgba(47,157,99,.07) 42%, transparent 68%);
+      transform: translate(var(--lx, 70vw), var(--ly, 30vh)); }
+    .gl-amb { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background: radial-gradient(60% 50% at 12% 0%, rgba(111,220,154,.06), transparent 70%), radial-gradient(50% 50% at 100% 100%, rgba(111,220,154,.04), transparent 70%); }
+
+    /* top bar: frosted */
+    nav { background: rgba(9,9,11,.5); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-bottom-color: rgba(255,255,255,.07); }
+
+    /* hero: the same glass frame as the landing hero */
+    .tko.hero-v--o { width: calc(100vw - var(--panel) - 28px); margin-left: calc(50% - (100vw - var(--panel)) / 2 + 14px); margin-top: 14px;
+      min-height: calc(100vh - 57px - 28px); border-radius: 22px; border: 1px solid rgba(255,255,255,.09);
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); box-shadow: var(--glass-hi), 0 40px 120px -40px rgba(0,0,0,.8);
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+    .tko.hero-v--o::before { content: ""; position: absolute; right: -10%; top: -20%; width: 70%; height: 90%; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(111,220,154,.18), transparent); }
+    .tko .ui { box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06); }
+
+    /* act dividers: from solid colour fields to tinted glass panels, same layout */
+    html[data-body="20"] .act { --tint: var(--field);
+      width: calc(100vw - var(--panel) - 28px); margin-left: calc(50% - (100vw - var(--panel)) / 2 + 14px); border-radius: 22px;
+      color: #fafafa; border: 1px solid color-mix(in srgb, var(--tint) 30%, transparent);
+      background: radial-gradient(80% 120% at 0% 100%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 70%),
+                  linear-gradient(135deg, color-mix(in srgb, var(--tint) 16%, transparent), color-mix(in srgb, var(--tint) 5%, transparent));
+      box-shadow: var(--glass-hi), 0 40px 120px -50px color-mix(in srgb, var(--tint) 45%, transparent);
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+    .act[data-act="3"] { --tint: #60a5fa; } .act[data-act="4"] { --tint: #8fd0aa; }
+    html[data-body="20"] .act { --ink: #fafafa; }
+    .act__num { color: var(--tint); opacity: 1; }
+    .act__big { color: var(--tint); opacity: .5; }
+    .act__d { color: #d4d4d8; opacity: 1; }
+    .act__list a { color: #e4e4e7; border-color: rgba(255,255,255,.18); }
+    .act__list a:hover { background: rgba(255,255,255,.08); }
+
+    /* cards and panels: frosted with a hairline highlight */
+    .bp-embed__frame, .bp-moment, .relmap, .bc, .tos__scroll, .dive, .wt-frame, .lv, .lcy__m, .mr__pod, .lc, .vm, .qh > div,
+    .cs-callout, .stg .node, .metric-card, .cs-proto__media, .metrics-strip--qs, .b2__card, .mj__card, .sm__p, .qa__side {
+      backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-hi); }
+    .bp-embed__frame, .wt-frame, .cs-proto__media { border-radius: 16px; }
+    blockquote, .cs-quote { border-color: rgba(111,220,154,.4); }
+
+    /* things that float over screenshots need a dark frosted base, or their text vanishes on white screens */
+    .hph__chip { background: rgba(14,14,17,.78) !important; border-color: rgba(255,255,255,.16); color: #fafafa;
+      backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 14px 34px -12px rgba(0,0,0,.7) !important; }
+
+    @media (prefers-reduced-motion: reduce) { .gl-light { transform: translate(70vw, 30vh) !important; } }
+  </style>
 </head>
 
 <body>
+  <div class="gl-amb" aria-hidden="true"></div><div class="gl-light" aria-hidden="true"></div>
+  <script>
+    /* the light follows the pointer with a lag, and drifts on its own when idle */
+    (function(){var el=document.querySelector('.gl-light');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      var x=innerWidth*.7,y=innerHeight*.3,tx=x,ty=y,last=-1e9,d=0;
+      addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;tx=e.clientX;ty=e.clientY;last=performance.now()},{passive:true});
+      (function f(now){if(now-last>3500){d+=.0025;tx=innerWidth*(.62+.26*Math.cos(d));ty=innerHeight*(.4+.22*Math.sin(d*1.6))}
+        x+=(tx-x)*.05;y+=(ty-y)*.05;el.style.setProperty('--lx',x+'px');el.style.setProperty('--ly',y+'px');requestAnimationFrame(f)})(0);})();
+  </script>
+
   <!-- PASSWORD GATE -->
   <div id="pw-gate" class="pw-gate">
     <div class="pw-gate__inner">
@@ -5374,10 +5446,7 @@
   <script>
     // Theme persistence
     (function() {
-      var saved = localStorage.getItem('theme');
-      if (saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
+      document.documentElement.setAttribute('data-theme', 'dark'); /* dark only: the glass look needs it */
     })();
 
     // Theme toggle
