@@ -1126,8 +1126,10 @@ function render(i){
     // sweep the light across the new title
     const r=g.getBoundingClientRect();mode='cursor';last=performance.now()+800;lx=r.left-200;tx=r.right+40;ly=ty=r.top+r.height/2});
 }
+// a case study card goes straight to the full case study (cmd/ctrl-click opens it in a new tab)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;
-  render(STUDIES.findIndex(s=>s.id===b.dataset.open));dlg.showModal();document.body.style.overflow='hidden'});
+  const st=STUDIES.find(s=>s.id===b.dataset.open);if(!st||!st.href)return;
+  if(e.metaKey||e.ctrlKey)window.open(st.href,'_blank');else location.href=st.href});
 function closeDlg(){if(reduce){dlg.close();return}dlg.classList.add('closing');setTimeout(()=>{dlg.classList.remove('closing');dlg.close()},260)}
 dlg.addEventListener('close',()=>document.body.style.overflow='');
 $('dclose').onclick=closeDlg;
