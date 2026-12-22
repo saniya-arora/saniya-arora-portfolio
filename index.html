@@ -558,6 +558,30 @@ td.prob{color:var(--text2)}
 .replay{position:fixed;right:14px;bottom:12px;z-index:60;font:11px var(--mono);color:var(--text3);padding:4px 8px;border-radius:6px;border:1px solid var(--line2);background:rgba(9,9,11,.6)}
 .replay:hover{color:var(--text)}
 
+
+/* phones: the process becomes swipeable cards (desktop keeps the scroll-driven stage) */
+.hcar{display:none}
+@media (max-width:860px){
+  .hiw .track,.hiw .body{display:none}
+  .hcar{display:block}
+  .hc-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -3.5vw 14px;padding:0 3.5vw}
+  .hc-tabs::-webkit-scrollbar,.hc-strip::-webkit-scrollbar{display:none}
+  .hc-tabs button{flex:none;font:11px var(--mono);letter-spacing:.06em;color:var(--text3);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;transition:color .3s,background .3s,border-color .3s}
+  .hc-tabs button b{font-weight:400;opacity:.6;margin-right:6px}
+  .hc-tabs button.on{color:#04140b;background:var(--accent);border-color:var(--accent)}
+  .hc-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -3.5vw;padding:0 3.5vw 4px;scroll-padding:0 3.5vw}
+  .hc{flex:0 0 88%;scroll-snap-align:start;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .hc-art{position:relative;height:250px;border-bottom:1px solid var(--line)}
+  .hc-art .pane{opacity:1;filter:none;transform:scale(.9);transition:none}
+  .hc-txt{padding:20px 22px 24px}
+  .hc-txt .k{display:flex;align-items:center;justify-content:space-between;font:11px var(--mono);color:var(--text3);letter-spacing:.08em}
+  .hc-txt .k b{color:var(--text);font-weight:400}
+  .hc-txt h3{font:500 26px/1.1 var(--display);letter-spacing:-.03em;margin:16px 0 8px}
+  .hc-txt p{font-size:15px;line-height:1.55;color:var(--text2)}
+  .hc-dots{display:flex;justify-content:center;gap:7px;margin-top:16px}
+  .hc-dots i{width:6px;height:6px;border-radius:50%;background:var(--line2);transition:width .3s var(--ease),background .3s}
+  .hc-dots i.on{width:20px;border-radius:3px;background:var(--accent)}
+}
 @media (max-width:860px){
   .hero-wrap{height:auto;min-height:100vh;padding:14px}
   .frame{min-height:calc(100vh - 28px);padding:20px 20px 0}
@@ -685,6 +709,7 @@ td.prob{color:var(--text2)}
       <div><div class="eyebrow rv">03 / How I work</div><h2 class="gt md" aria-label="My design process"><span class="w">My design</span> <span class="w">process</span></h2></div>
     </div>
     <div class="track rv" id="track" style="--d:300ms"><div class="base"></div><div class="fill" id="tfill"></div></div>
+    <div class="hcar rv" id="hcar" style="--d:300ms"><div class="hc-tabs" id="hctabs"></div><div class="hc-strip" id="hcstrip"></div><div class="hc-dots" id="hcdots" aria-hidden="true"></div></div>
     <div class="body">
       <div class="stepcopy glass rv" style="--d:400ms">
         <div class="k"><span id="sn"><b>01</b> / 07</span><span class="who" id="swho"></span></div>
@@ -1028,8 +1053,26 @@ const sticky=()=>innerWidth>860;
 function hiwTick(){if(!sticky())return;const r=hiw.getBoundingClientRect(),p=Math.max(0,Math.min(.999,-r.top/(r.height-innerHeight)));setStep(Math.floor(p*7))}
 function goStep(k){if(!sticky()){setStep(k);return}scrollTo({top:hiw.offsetTop+(k+.5)/7*(hiw.offsetHeight-innerHeight),behavior:reduce?'auto':'smooth'})}
 addEventListener('scroll',hiwTick,{passive:true});setStep(0);
-// phones have no sticky stage, so the loop plays itself while it's on screen
-let auto;new IntersectionObserver(([e])=>{clearInterval(auto);if(e.isIntersecting&&!sticky()&&!reduce)auto=setInterval(()=>setStep((step+1)%7),3200)}).observe(hiw);
+// phones: the same seven steps as swipeable cards, each with its picture
+{const strip=$('hcstrip'),tabs=$('hctabs'),dots=$('hcdots');
+ STEPS.forEach(([l,h,p,w],k)=>{
+  const c=document.createElement('article');c.className='hc glass';
+  const art=document.createElement('div');art.className='hc-art';art.innerHTML='<div class="bgdots"></div>';
+  const pn=panes[k].cloneNode(true);pn.classList.add('on');pn.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  if(k===3)[...pn.querySelectorAll('.agents > *')].forEach(r=>{r.className='done';const sm=r.querySelector('small');if(sm)sm.textContent='done ✓'});
+  art.appendChild(pn);
+  const t=document.createElement('div');t.className='hc-txt';
+  t.innerHTML=`<div class="k"><span><b>0${k+1}</b> / 07</span><span class="who">${WHO[w]}</span></div><h3></h3><p></p>`;
+  t.querySelector('h3').textContent=h;t.querySelector('p').textContent=p;
+  c.append(art,t);strip.appendChild(c);
+  const b=document.createElement('button');b.type='button';b.innerHTML=`<b>0${k+1}</b>${l}`;
+  b.onclick=()=>strip.scrollTo({left:c.offsetLeft-strip.offsetLeft-parseFloat(getComputedStyle(strip).paddingLeft),behavior:reduce?'auto':'smooth'});tabs.appendChild(b);
+  dots.appendChild(document.createElement('i'))});
+ const cards=[...strip.children],tb=[...tabs.children],dt=[...dots.children];let cur=-1;
+ const mark=()=>{const w=cards[0].offsetWidth+12,k=Math.max(0,Math.min(6,Math.round(strip.scrollLeft/w)));if(k===cur)return;cur=k;
+  tb.forEach((b,j)=>b.classList.toggle('on',j===k));dt.forEach((d,j)=>d.classList.toggle('on',j===k));
+  const b=tb[k];tabs.scrollTo({left:b.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-b.offsetWidth)/2,behavior:reduce?'auto':'smooth'})};
+ strip.addEventListener('scroll',mark,{passive:true});mark()}
 
 /* ================= about terminal ================= */
 const TERM=[['tp','~/saniya % '],['tw','whoami\n'],['','saniya arora · product designer\ncapital one · new york city\n\n'],
