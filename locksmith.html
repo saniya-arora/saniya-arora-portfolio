@@ -4268,6 +4268,16 @@
 
     @media (prefers-reduced-motion: reduce) { .gl-light { transform: translate(70vw, 30vh) !important; } }
   </style>
+<style id="mobile-fixes">
+/* phone layout fixes: later desktop rules were overriding the phone ones */
+@media (max-width:760px){
+  #role .mr__r,.mr__r{grid-template-columns:1fr!important;gap:6px!important;padding:16px 20px}
+  #role .mr__r b,.mr__r b{font-size:19px}.mr__r a{grid-column:1}
+    .chatwhy--rev .mcs__body{grid-template-columns:1fr}.chatwhy--rev .mcs__side{display:none}
+  .pv__btn{position:static;flex-direction:row;width:auto;margin-top:16px;padding:12px 16px 12px 12px;border-radius:14px;border-right:1px solid var(--border2)}
+  .pv__btn>span:nth-child(2){writing-mode:horizontal-tb;transform:none}.pv__btn small{display:block}
+}
+</style>
 </head>
 
 <body>

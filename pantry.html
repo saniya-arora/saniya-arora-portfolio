@@ -4660,6 +4660,12 @@
 
     @media (prefers-reduced-motion: reduce) { .gl-light { transform: translate(70vw, 30vh) !important; } }
   </style>
+<style id="mobile-fixes">
+/* phone layout fixes: later desktop rules were overriding the phone ones */
+@media (max-width:760px){
+  .ins__r{grid-template-columns:32px minmax(0,1fr)!important}.ins__a{display:none!important}.ins__d{grid-column:2}
+}
+</style>
 </head>
 
 <body>

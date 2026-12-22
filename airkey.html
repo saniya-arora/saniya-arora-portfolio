@@ -4725,6 +4725,15 @@
 
     @media (prefers-reduced-motion: reduce) { .gl-light { transform: translate(70vw, 30vh) !important; } }
   </style>
+<style id="mobile-fixes">
+/* phone layout fixes: later desktop rules were overriding the phone ones */
+@media (max-width:760px){
+  #role .mr__r,.mr__r{grid-template-columns:1fr!important;gap:6px!important;padding:16px 20px}
+  #role .mr__r b,.mr__r b{font-size:19px}.mr__r a{grid-column:1}
+  .akh{height:auto;padding:8px 0 4px}.akh__ph{height:min(52vh,380px)!important}
+  .akh__ch{display:none}.akh__ok{left:auto;right:6%;bottom:8%}
+}
+</style>
 </head>
 
 <body>
